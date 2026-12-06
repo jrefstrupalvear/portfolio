@@ -630,38 +630,25 @@
 
     /* Act IV: Ribbon spread and turnover — everything else */
     ribbon(tl, beat, { table, T, G }) {
-      const cards = $$(".t", table);
-      const g = 18;
-      const cols = G.mobile ? 2 : 4, rows = 2;
-      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 240);
+      const cards = $$(".t", table), n = cards.length;
+      const g = 22;
+      const cols = G.mobile ? Math.min(2, n) : Math.min(4, n), rows = Math.ceil(n / cols);
+      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 270);
       table.style.setProperty("--cw", cw + "px");
-      const span = Math.min(T.w - cw, cw * 6);
-      const slot = (k, count) => {
+      const span = Math.min(T.w - cw, cw * 0.55 * (n - 1));
+      const slot = (k) => {
         const c = k % cols, r = Math.floor(k / cols);
-        const inRow = Math.min(cols, count - r * cols);
-        const rowsUsed = Math.ceil(count / cols);
-        return { x: (c - (inRow - 1) / 2) * (cw + g), y: (r - (rowsUsed - 1) / 2) * (cw * 1.4 + g), rotation: 0, scale: 1, autoAlpha: 1 };
+        const inRow = Math.min(cols, n - r * cols);
+        return { x: (c - (inRow - 1) / 2) * (cw + g), y: (r - (rows - 1) / 2) * (cw * 1.4 + g) };
       };
-      cards.forEach((c, i) => { gsap.set(c, { x: -span / 2 + (i * span) / (cards.length - 1), y: 0, rotation: 0, scale: 1, autoAlpha: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
+      cards.forEach((c, i) => { gsap.set(c, { x: -span / 2 + (i * span) / Math.max(1, n - 1), y: 0, rotation: 0, scale: 1, autoAlpha: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
 
       beat(0);
       beat(1, (p) => {
-        tl.to(cards.map(inner), { rotationY: 0, duration: 0.55, stagger: 0.07, ease: "power2.inOut" }, p)
-          .to(cards, { y: -cw * 0.08, duration: 0.3, stagger: 0.07, yoyo: true, repeat: 1, ease: "sine.inOut" }, p);
+        tl.to(cards.map(inner), { rotationY: 0, duration: 0.6, stagger: 0.1, ease: "power2.inOut" }, p)
+          .to(cards, { y: -cw * 0.08, duration: 0.3, stagger: 0.1, yoyo: true, repeat: 1, ease: "sine.inOut" }, p);
       });
-      if (!G.mobile) {
-        beat(2, (p) => { tl.to(cards, { x: (i) => slot(i, 7).x, y: (i) => slot(i, 7).y, duration: 1, stagger: 0.05 }, p); });
-      } else {
-        const a = cards.slice(0, 4), b = cards.slice(4);
-        beat(2, (p) => {
-          tl.to(a, { x: (i) => slot(i, 4).x, y: (i) => slot(i, 4).y, duration: 1, stagger: 0.05 }, p)
-            .to(b, { x: T.w * 1.25, y: 0, rotation: 6, duration: 0.8, stagger: 0.03 }, p);
-        });
-        beat(3, (p) => {
-          tl.to(a, { x: -T.w * 1.1, rotation: -8, duration: 0.8, stagger: 0.04, ease: "power2.in" }, p)
-            .to(b, { x: (i) => slot(i, 3).x, y: (i) => slot(i, 3).y, rotation: 0, duration: 1, stagger: 0.06 }, p + 0.3);
-        });
-      }
+      beat(2, (p) => { tl.to(cards, { x: (i) => slot(i).x, y: (i) => slot(i).y, duration: 1, stagger: 0.06 }, p); });
     },
 
     /* Act V: The Deal — experience */
