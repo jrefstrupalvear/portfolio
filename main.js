@@ -50,7 +50,7 @@
     { id: "bothunterx", scene: "oil", name: "Oil and Water", proj: "BotHunterX", rank: "A", suit: "spade", roman: "I" },
     { id: "triumph", scene: "triumph", name: "Triumph", proj: "AILO Data Maturity Assessment", rank: "Q", suit: "heart", roman: "II" },
     { id: "spelling", scene: "spell", name: "The Spelling Trick", proj: "Context-Aware Spell Checker", rank: "J", suit: "diamond", roman: "III" },
-    { id: "deck", scene: "ribbon", name: "Ribbon Spread", proj: "Everything else", rank: "10", suit: "club", roman: "IV" },
+    { id: "deck", scene: "ribbon", name: "Ribbon Spread", proj: "Coursework", rank: "10", suit: "club", roman: "IV" },
     { id: "experience", scene: "deal", name: "The Deal", proj: "Experience", rank: "K", suit: "spade", roman: "V" },
     { id: "about", scene: "color", name: "Color Change", proj: "About me", rank: "A", suit: "heart", roman: "VI" },
     { id: "contact", scene: "force", name: "The Force", proj: "Contact", rank: "J", suit: "heart", roman: "VII" },
@@ -632,38 +632,61 @@
     ribbon(tl, beat, { table, T, G }) {
       const cards = $$(".t", table), n = cards.length;
       const g = 22;
-      const cols = G.mobile ? Math.min(2, n) : Math.min(4, n), rows = Math.ceil(n / cols);
-      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 270);
+      const per = G.mobile ? 4 : n;
+      const pages = [];
+      for (let i = 0; i < n; i += per) pages.push(cards.slice(i, i + per));
+      const cols = G.mobile ? 2 : (n <= 4 ? n : Math.ceil(n / 2));
+      const rows = Math.ceil(Math.min(per, n) / cols);
+      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 260);
       table.style.setProperty("--cw", cw + "px");
-      const span = Math.min(T.w - cw, cw * 0.55 * (n - 1));
-      const slot = (k) => {
-        const c = k % cols, r = Math.floor(k / cols);
-        const inRow = Math.min(cols, n - r * cols);
-        return { x: (c - (inRow - 1) / 2) * (cw + g), y: (r - (rows - 1) / 2) * (cw * 1.4 + g) };
+      const span = Math.min(T.w - cw, cw * 0.5 * (n - 1));
+      const slot = (k, count) => {
+        const r = Math.floor(k / cols), c = k % cols;
+        const inRow = Math.min(cols, count - r * cols), used = Math.ceil(count / cols);
+        return { x: (c - (inRow - 1) / 2) * (cw + g), y: (r - (used - 1) / 2) * (cw * 1.4 + g) };
       };
       cards.forEach((c, i) => { gsap.set(c, { x: -span / 2 + (i * span) / Math.max(1, n - 1), y: 0, rotation: 0, scale: 1, autoAlpha: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
 
       beat(0);
       beat(1, (p) => {
-        tl.to(cards.map(inner), { rotationY: 0, duration: 0.6, stagger: 0.1, ease: "power2.inOut" }, p)
-          .to(cards, { y: -cw * 0.08, duration: 0.3, stagger: 0.1, yoyo: true, repeat: 1, ease: "sine.inOut" }, p);
+        tl.to(cards.map(inner), { rotationY: 0, duration: 0.55, stagger: 0.08, ease: "power2.inOut" }, p)
+          .to(cards, { y: -cw * 0.08, duration: 0.3, stagger: 0.08, yoyo: true, repeat: 1, ease: "sine.inOut" }, p);
       });
-      beat(2, (p) => { tl.to(cards, { x: (i) => slot(i).x, y: (i) => slot(i).y, duration: 1, stagger: 0.06 }, p); });
+      pages.forEach((page, pi) => {
+        beat(2 + pi, (p) => {
+          if (pi > 0) tl.to(pages[pi - 1], { x: -T.w * 1.2, rotation: -8, duration: 0.8, stagger: 0.04, ease: "power2.in" }, p);
+          tl.to(page, { x: (i) => slot(i, page.length).x, y: (i) => slot(i, page.length).y, rotation: 0, duration: 1, stagger: 0.06 }, p + (pi ? 0.3 : 0));
+          pages.slice(pi + 1).forEach((later) => tl.to(later, { x: T.w * 1.25, y: 0, rotation: 6, duration: 0.8, stagger: 0.03 }, p));
+        });
+      });
     },
 
     /* Act V: The Deal — experience */
     deal(tl, beat, { table, T, G }) {
-      const cards = $$(".t", table);
+      const all = $$(".t", table);
+      const kings = all.filter((c) => !c.classList.contains("tcard--side"));
+      const side = all.filter((c) => c.classList.contains("tcard--side"));
       const g = 18, cols = G.mobile ? 2 : 4, rows = G.mobile ? 2 : 1;
       const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 250);
       table.style.setProperty("--cw", cw + "px");
       const r = rng(3);
-      cards.forEach((c, i) => { gsap.set(c, { x: 0, y: -T.h * 0.05 - i, rotation: r() * 8 - 4, autoAlpha: 1, scale: 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
+      all.forEach((c, i) => { gsap.set(c, { x: 0, y: -T.h * 0.05 - i, rotation: r() * 8 - 4, autoAlpha: 1, scale: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
+      gsap.set(side, { autoAlpha: 0 });
       beat(0, (p) => {
-        cards.forEach((c, i) => {
+        kings.forEach((c, i) => {
           const col = i % cols, row = Math.floor(i / cols);
           tl.to(c, { x: (col - (cols - 1) / 2) * (cw + g), y: (row - (rows - 1) / 2) * (cw * 1.4 + g), rotation: r() * 3 - 1.5, duration: 0.9, ease: "expo.out" }, p + 0.55 + i * 0.16)
             .to(inner(c), { rotationY: 0, duration: 0.75 }, p + 0.85 + i * 0.16);
+        });
+      });
+      beat(1, (p) => {
+        const pileX = G.mobile ? -T.w * 0.3 : -T.w * 0.33, pileY = G.mobile ? -T.h * 0.3 : 0;
+        const sideX = G.mobile ? 0 : T.w * 0.12, sideY = G.mobile ? T.h * 0.1 : 0;
+        tl.to(kings, { x: (i) => pileX + i * 4, y: (i) => pileY - i * 3, rotation: (i) => i * 2 - 3, scale: G.mobile ? 0.42 : 0.62, duration: 0.8, stagger: 0.04 }, p)
+          .set(side, { autoAlpha: 1, x: 0, y: -T.h * 0.6 }, p + 0.2);
+        side.forEach((c, i) => {
+          tl.to(c, { x: sideX + (i - 0.5) * (cw + g), y: sideY, rotation: r() * 3 - 1.5, duration: 0.9, ease: "expo.out" }, p + 0.35 + i * 0.16)
+            .to(inner(c), { rotationY: 0, duration: 0.75 }, p + 0.65 + i * 0.16);
         });
       });
     },

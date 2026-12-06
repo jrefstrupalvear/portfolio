@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8">
+  <link rel="stylesheet" href="styles.css?v=9">
   <script>
     // Decide the mode before first paint: the show, or the plain page.
     (function () {
@@ -162,27 +162,38 @@
     <section class="scene" id="deck" data-scene="ribbon" aria-labelledby="a4-title">
       <div class="scene__text">
         <h2 id="a4-title" class="act__title">Ribbon Spread</h2>
-        <p class="act__sub">Everything else on the workbench</p>
+        <p class="act__sub">Coursework at Notre Dame</p>
         <div class="beats">
-          <div class="beat"><p>A ribbon spread: the whole deck in one stroke across the table. These are the other things I’ve built.</p></div>
+          <div class="beat"><p>A ribbon spread: the whole deck in one stroke across the table. These are the courses underneath the work.</p></div>
           <div class="beat"><p>Lift one end, and the whole spread turns over.</p></div>
-          <div class="beat"><p>Three more, face up.</p></div>
+          <div class="beat"><p>Six courses, face up.</p></div>
+          <div class="beat beat--m"><p>And the last two.</p></div>
         </div>
       </div>
       <div class="table table--grid" data-table="ribbon">
         <article class="tcard" data-rank="10" data-suit="diamond">
-          <h3>Wells Fargo FX</h3><p class="tcard__kind">Project lead · 2026</p>
-          <p>FX rates and a multi-currency wallet on Wells Fargo’s API, with Argon2 auth. I lead a 10-person team.</p>
-          <p class="tcard__stack">React · FastAPI · SQLite</p>
+          <h3>Data Structures</h3><p class="tcard__kind">Computer Science</p>
+          <p>Final project: the context-aware spell checker, a trie with a PyTorch reranker.</p>
         </article>
-        <article class="tcard" data-rank="9" data-suit="spade">
-          <h3>SOLAS</h3><p class="tcard__kind">Data &amp; NLP · 2026</p>
-          <p>Two years of club applications analyzed; a text classifier predicts first-choice selection.</p>
-          <p class="tcard__stack">scikit-learn · Flask</p>
+        <article class="tcard" data-rank="9" data-suit="club">
+          <h3>Software Systems</h3><p class="tcard__kind">CSE 20589</p>
+          <p>Systems programming on Linux: C utilities built on file streams, a find tool with flags, Makefiles.</p>
         </article>
-        <article class="tcard" data-rank="8" data-suit="club">
-          <h3>Terminal Blackjack</h3><p class="tcard__kind">C · 2025</p>
-          <p>Multi-round blackjack with splits and scanf-free input parsing. The first card trick in this deck.</p>
+        <article class="tcard" data-rank="8" data-suit="spade">
+          <h3>Computer Organization</h3><p class="tcard__kind">Computer Science</p>
+          <p>From logic circuits in Logisim up to a cache simulator in C.</p>
+        </article>
+        <article class="tcard" data-rank="7" data-suit="heart">
+          <h3>Discrete Mathematics</h3><p class="tcard__kind">Mathematics</p>
+          <p>Proofs, logic, combinatorics and graphs: the math under the algorithms.</p>
+        </article>
+        <article class="tcard" data-rank="6" data-suit="diamond">
+          <h3>Probability &amp; Statistics</h3><p class="tcard__kind">ACMS 30440</p>
+          <p>Probability models and data analysis in R.</p>
+        </article>
+        <article class="tcard" data-rank="5" data-suit="club">
+          <h3>Linear Algebra</h3><p class="tcard__kind">Mathematics</p>
+          <p>Vectors and matrices: the math under embeddings and models.</p>
         </article>
       </div>
     </section>
@@ -195,6 +206,7 @@
         <div class="beats">
           <div class="beat"><p>Four kings, dealt face up, most recent first. The full story is in the résumé.</p>
             <p><a class="btn btn--solid btn--sm" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a></p></div>
+          <div class="beat"><p>And two side projects from the bottom of the deck.</p></div>
         </div>
       </div>
       <div class="table table--grid" data-table="deal">
@@ -214,9 +226,18 @@
           <p>Data Maturity Assessment, from React prototype to Next.js and next-intl.</p>
         </article>
         <article class="tcard tcard--job" data-rank="K" data-suit="club">
-          <p class="tcard__when">2025 – 05.2029</p><h3>B.S. Computer Science</h3>
+          <p class="tcard__when">2025 – 2029</p><h3>B.S. Computer Science</h3>
           <p class="tcard__kind">University of Notre Dame · GPA 3.93</p>
-          <p>Computer Organization, Data Structures, Software Systems, Discrete Math.</p>
+          <p>On track for the 4+1 B.S./M.S. in Computer Science and Engineering, finishing both in four years.</p>
+        </article>
+        <article class="tcard tcard--side" data-rank="Q" data-suit="spade">
+          <h3>SOLAS</h3><p class="tcard__kind">Data &amp; NLP · 2026</p>
+          <p>Two years of club applications analyzed; a text classifier predicts first-choice selection.</p>
+          <p class="tcard__stack">scikit-learn · Flask</p>
+        </article>
+        <article class="tcard tcard--side" data-rank="Q" data-suit="club">
+          <h3>Terminal Blackjack</h3><p class="tcard__kind">C · 2025</p>
+          <p>Multi-round blackjack with splits and scanf-free input parsing. The first card trick in this deck.</p>
         </article>
       </div>
     </section>
@@ -234,7 +255,7 @@
             <div><dt>Frameworks</dt><dd>React, Next.js, Node.js, Express, FastAPI, Flask, PyTorch, SwiftUI, GSAP</dd></div>
             <div><dt>Tools</dt><dd>Git, Linux, SQLite, Nmap, Figma, Xcode, Vite</dd></div>
           </dl></div>
-          <div class="beat"><p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish. B.S. Computer Science, University of Notre Dame, May 2029, GPA 3.93.</p></div>
+          <div class="beat"><p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish. I study computer science at Notre Dame (GPA 3.93) and I’m on track to finish the 4+1 B.S./M.S. in four years.</p></div>
         </div>
       </div>
       <div class="table" data-table="color" aria-hidden="true">
@@ -289,6 +310,6 @@
   </nav>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="main.js?v=8"></script>
+  <script src="main.js?v=9"></script>
 </body>
 </html>

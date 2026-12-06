@@ -29,8 +29,8 @@ The page never scrolls. A scroll, swipe, arrow key or the ↑/↓ buttons perfor
 | I | Oil and Water | BotHunterX |
 | II | Triumph (Dai Vernon) | AILO Data Maturity Assessment |
 | III | The Spelling Trick | Context-aware spell checker (live demo) |
-| IV | Ribbon spread and turnover | Everything else |
-| V | The Deal | Experience |
+| IV | Ribbon spread and turnover | Coursework |
+| V | The Deal | Experience and side projects |
 | VI | Color Change | About |
 | VII | The Force | Contact and résumé |
 
