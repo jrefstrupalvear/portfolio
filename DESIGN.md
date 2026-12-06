@@ -18,6 +18,8 @@
 - Suits are drawn SVG symbols (`#s-spade`, `#s-heart`, `#s-diamond`, `#s-club`), never glyphs.
 
 ## Motion
-- Lenis smooth scroll driving GSAP ScrollTrigger. Eases: expo.out for arrivals, power3.inOut for flips.
-- Scrubbed: the hero draw and the feature deals. Played once on enter: the experience deal and the force.
-- Reduced motion: no pin or scrub, cards rest face up, and the force still works without animation.
+- The page never scrolls in show mode. One master GSAP timeline holds the whole routine, with a label at every resting pose (a "stop"). Wheel, touch and keys call `go(index)`, which plays `tweenTo(label)`, so one gesture is one move. Trackpad inertia is absorbed: a burst of wheel events counts once.
+- Act grammar: draw from the fan or dock, turn over to the title card, fly past the camera (scale ×7, fade), and the act fades up behind it.
+- Long jumps (dock clicks, End) are cuts: a 0.2 s blink, seek to the stop before the target, then play only the last move.
+- Eases: expo.out for arrivals, power3.inOut for flips, power2.in for exits.
+- Read mode (`?read`, or `prefers-reduced-motion`): no timeline; every caption is visible and project cards sit in a CSS grid.
