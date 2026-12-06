@@ -2,18 +2,26 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Joshua Refstrup Alvear</title>
-  <meta name="description" content="Joshua Refstrup Alvear: software engineer and security researcher studying Computer Science at the University of Notre Dame.">
-  <meta name="theme-color" content="#11201C">
+  <meta name="description" content="Joshua Refstrup Alvear: software engineer and security researcher studying Computer Science at Notre Dame. A portfolio performed as a close-up card routine.">
+  <meta name="theme-color" content="#10201c">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='6' y='2' width='20' height='28' rx='3' fill='%23B81F2D'/%3E%3Crect x='8.5' y='4.5' width='15' height='23' rx='1.5' fill='none' stroke='%23F3EFE6' stroke-width='1.4'/%3E%3Cpath d='M16 10.5l4.5 5.5-4.5 5.5-4.5-5.5z' fill='%23F3EFE6'/%3E%3C/svg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=7">
+  <script>
+    // Decide the mode before first paint: the show, or the plain page.
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+      var read = q.has("read") || (reduce && !q.has("show"));
+      document.documentElement.className = read ? "read" : "show";
+    })();
+  </script>
 </head>
 <body>
-  <!-- Suit sprite: drawn, not glyphs -->
   <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
     <defs>
       <symbol id="s-heart" viewBox="0 0 100 100"><path d="M50 90C22 68 4 51 4 31 4 15 16 5 30 5c10 0 17 6 20 14 3-8 10-14 20-14 14 0 26 10 26 26 0 20-18 37-46 59z"/></symbol>
@@ -22,400 +30,286 @@
       <symbol id="s-club" viewBox="0 0 100 100"><circle cx="50" cy="27" r="19"/><circle cx="27" cy="57" r="19"/><circle cx="73" cy="57" r="19"/><path d="M45 50h10c0 22 4 35 13 46H32c9-11 13-24 13-46z"/></symbol>
       <symbol id="i-down" viewBox="0 0 20 20"><path d="M10 3v10m0 0 4-4m-4 4-4-4M4 16h12" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
       <symbol id="i-out" viewBox="0 0 20 20"><path d="M7 13 13 7m0 0H8m5 0v5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-up" viewBox="0 0 20 20"><path d="M10 15V5m0 0-4.5 4.5M10 5l4.5 4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-next" viewBox="0 0 20 20"><path d="M10 5v10m0 0 4.5-4.5M10 15l-4.5-4.5" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-check" viewBox="0 0 20 20"><path d="m4.5 10.5 3.5 3.5 7.5-8" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+      <symbol id="i-cross" viewBox="0 0 20 20"><path d="m5.5 5.5 9 9m0-9-9 9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
     </defs>
   </svg>
 
-  <a class="skip" href="#work">Skip to work</a>
+  <a class="skip" href="?read">Skip the show and read it as a page</a>
 
   <header class="nav">
-    <a class="nav__mark" href="#top" aria-label="Joshua Refstrup Alvear, back to top">
+    <a class="nav__mark" href="./" aria-label="Joshua Refstrup Alvear, back to the start" data-home>
       <span class="nav__minicard" aria-hidden="true"><svg><use href="#s-diamond"/></svg></span>
       <span>Joshua R. Alvear</span>
     </a>
-    <nav aria-label="Primary">
-      <ul class="nav__links">
-        <li><a href="#work">Work</a></li>
-        <li><a href="#experience">Experience</a></li>
-        <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
-      </ul>
-    </nav>
-    <a class="btn btn--pill" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf">
-      <svg aria-hidden="true"><use href="#i-down"/></svg>Résumé
-    </a>
+    <div class="nav__right">
+      <a class="nav__mode" href="?read" data-mode-link>Read as a page</a>
+      <a class="btn btn--pill" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf">
+        <svg aria-hidden="true"><use href="#i-down"/></svg>Résumé
+      </a>
+    </div>
   </header>
 
-  <main id="top">
-    <!-- ACT I: THE FAN -->
-    <section class="hero" aria-labelledby="hero-name" data-hero>
-      <div class="hero__copy">
+  <main class="stage" data-stage>
+
+    <!-- PROLOGUE -->
+    <section class="scene scene--prologue" id="top" data-scene="prologue" aria-labelledby="hero-name">
+      <div class="prologue__copy">
         <h1 id="hero-name" class="hero__name" data-vanish>
           <span class="hero__line">Joshua</span>
           <span class="hero__line">Refstrup Alvear</span>
         </h1>
-        <div class="hero__foot" data-hero-foot>
-          <p class="hero__lede">Software engineer and security researcher. I build systems that sort signal from noise, and interfaces that make the result feel like a trick.</p>
+        <div class="prologue__foot" data-pro-foot>
+          <p class="hero__lede">Software engineer and security researcher. I build systems that sort signal from noise. This portfolio is a card routine: seven tricks, one for each piece of work.</p>
           <p class="hero__facts">CS at Notre Dame ’29 <i></i> Research Assistant, Center for Research Computing <i></i> SWE Intern, AILO Data Solutions</p>
           <div class="hero__actions">
             <a class="btn btn--solid" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a>
-            <a class="btn btn--ghost" href="#work">See the work</a>
           </div>
         </div>
       </div>
-      <div class="hero__table" data-fan aria-label="A fan of cards. Pick one to turn it over." role="group"></div>
-      <div class="drawn" data-drawn aria-hidden="true"></div>
-      <p class="hero__hint" data-hint aria-hidden="true">Pick a card, or scroll to draw one</p>
+      <p class="prologue__cue" data-cue aria-live="polite"><span data-cue-text>Pick a card, or scroll and I’ll choose</span></p>
     </section>
 
-    <!-- ACT II: THE WORK -->
-    <section class="work" id="work" aria-labelledby="work-title">
-      <header class="section-head">
-        <h2 id="work-title" class="display display--section">Selected work</h2>
-        <p class="section-head__note">Three cards from the top of the deck. Each one turns over into something you can actually use.</p>
-      </header>
-
-      <article class="feature" aria-labelledby="f1-title">
-        <div class="feature__text">
-          <p class="meta"><span>Research</span><span>Aug 2026 – now</span></p>
-          <h3 id="f1-title" class="display display--feature">BotHunterX</h3>
-          <p class="feature__lede">An AI-driven bot-detection pipeline in Python, built at Notre Dame’s Center for Research Computing to help the University meet NSF research-cybersecurity controls 11 and 12: know what’s on the network, and track what’s vulnerable.</p>
-          <ul class="ticks">
-            <li>Four stages: <b>locate</b> hosts with Nmap, <b>validate</b> them with TLS, digest and signature checks, <b>interrogate</b> suspect models in conversation, then <b>eliminate</b>.</li>
-            <li>Speeding up the detection pipeline and building model selection so detection can be evaluated across multiple AI models.</li>
-            <li>Designing dynamic honeypots to bait and track adversarial bots; built the dashboard that connects Raspberry Pi hosts and monitors decoys.</li>
-          </ul>
-          <p class="stack">Python · Nmap · Ollama · Linux · Raspberry Pi</p>
+    <!-- ACT I · OIL AND WATER -->
+    <section class="scene" id="bothunterx" data-scene="oil" aria-labelledby="a1-title">
+      <div class="scene__text">
+        <h2 id="a1-title" class="act__title">Oil and Water</h2>
+        <p class="act__sub">BotHunterX <i></i> Research, Center for Research Computing <i></i> Aug 2026 – now</p>
+        <div class="beats">
+          <div class="beat"><p>In the classic, red and black cards are mixed together and then separate on their own. BotHunterX does that to a university network: it sorts legitimate AI model servers from the ones that shouldn’t be there, toward NSF research-cybersecurity controls 11 and 12.</p></div>
+          <div class="beat"><p><b>Locate.</b> Nmap sweeps the network for hosts serving AI models. Every card that turns over is a machine answering on a model port.</p></div>
+          <div class="beat"><p><b>Validate.</b> TLS certificates, file digests and signatures are checked against what a legitimate deployment should look like. The trustworthy hosts settle on one side; the suspect ones drift to the other.</p></div>
+          <div class="beat"><p><b>Interrogate.</b> Suspect models are questioned in conversation to find out what they really are.</p></div>
+          <div class="beat"><p><b>Eliminate, then keep watching.</b> I’m speeding up the pipeline, adding model selection so detection can be evaluated across multiple AI models, designing dynamic honeypots to bait adversarial bots, and I built the dashboard that connects Raspberry Pi decoys.</p><p class="stack">Python · Nmap · Ollama · Linux · Raspberry Pi</p><p class="note">The hosts on these cards are synthetic.</p></div>
         </div>
-        <div class="feature__card">
-          <div class="pcard pcard--xl" data-deal="left" data-back="blue">
-            <div class="pcard__inner">
-              <div class="pcard__face">
-                <span class="idx idx--tl"><b>A</b><svg><use href="#s-spade"/></svg></span>
-                <span class="idx idx--br"><b>A</b><svg><use href="#s-spade"/></svg></span>
-                <div class="pcard__body pipe" data-pipeline>
-                  <div class="pipe__stage">
-                    <canvas class="pipe__canvas" data-pipe-canvas aria-hidden="true"></canvas>
-                    <ol class="pipe__lanes" aria-label="Pipeline stages">
-                      <li>locate</li><li>validate</li><li>interrogate</li><li>eliminate</li>
-                    </ol>
-                  </div>
-                  <dl class="pipe__readout">
-                    <div><dt>seen</dt><dd class="mono" data-count="seen">0</dd></div>
-                    <div><dt>cleared</dt><dd class="mono" data-count="cleared">0</dd></div>
-                    <div><dt>eliminated</dt><dd class="mono" data-count="flagged">0</dd></div>
-                  </dl>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <p class="caption">The pipeline’s shape, drawn with synthetic hosts. No real scan data here.</p>
-        </div>
-      </article>
-
-      <article class="feature feature--flip" aria-labelledby="f2-title">
-        <div class="feature__text">
-          <p class="meta"><span>AILO Data Solutions</span><span>May – Jul 2026</span></p>
-          <h3 id="f2-title" class="display display--feature">Data Maturity Assessment</h3>
-          <p class="feature__lede">A gamified survey for an upcoming LinkedIn campaign. Each answer pulls one drifting dot into a ring, and the finished ring becomes a ranked read-out of where a company’s data stands.</p>
-          <ul class="ticks">
-            <li>Branching engine: 10 questions over 3 sections, with per-question termination thresholds that short-circuit the rest of the ladder.</li>
-            <li>Custom GSAP particle system: idle drift, quadratic-falloff cursor repulsion and staggered migration through one ticker write path, so the motions never fight.</li>
-            <li>Prototyped in React + Vite, then ported into the company’s Next.js App Router with next-intl in English and Danish.</li>
-          </ul>
-          <p class="stack">TypeScript · React · Next.js · GSAP · Figma · Web3Forms</p>
-        </div>
-        <div class="feature__card">
-          <div class="pcard pcard--xl" data-deal="right" data-back="red">
-            <div class="pcard__inner">
-              <div class="pcard__face pcard__face--red">
-                <span class="idx idx--tl"><b>Q</b><svg><use href="#s-heart"/></svg></span>
-                <span class="idx idx--br"><b>Q</b><svg><use href="#s-heart"/></svg></span>
-                <div class="pcard__body ring">
-                  <svg class="ring__svg" viewBox="0 0 300 300" data-ring aria-hidden="true"></svg>
-                  <p class="ring__q" data-ring-q>Where does most of your data live today?</p>
-                  <div class="ring__answers" data-ring-answers></div>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <p class="caption">A small rebuild of the mechanic with sample questions, not the production survey. Push the dots around, then answer.</p>
-        </div>
-      </article>
-
-      <article class="feature" aria-labelledby="f3-title">
-        <div class="feature__text">
-          <p class="meta"><span>Data Structures final</span><span>Apr 2026</span></p>
-          <h3 id="f3-title" class="display display--feature">Context-Aware Spell Checker</h3>
-          <p class="feature__lede">A trie over a 108,000-word SCOWL dictionary generates candidates within edit distance two; a PyTorch language model then reranks them by the words around them.</p>
-          <ul class="ticks">
-            <li>O(m) insert and search; the full dictionary loads in 0.34 s.</li>
-            <li>Neural model with 64-dim embeddings and a 4-word context window over a 14,110-word vocabulary, trained for 500 epochs.</li>
-            <li>On 2,000 synthetic typos: 95% top-1 (in-sample) with neural reranking, against 81% for a frequency-weighted edit-distance baseline.</li>
-          </ul>
-          <p class="stack">Python · PyTorch · Tries · Edit distance</p>
-        </div>
-        <div class="feature__card">
-          <div class="pcard pcard--xl" data-deal="left" data-back="blue">
-            <div class="pcard__inner">
-              <div class="pcard__face pcard__face--red">
-                <span class="idx idx--tl"><b>J</b><svg><use href="#s-diamond"/></svg></span>
-                <span class="idx idx--br"><b>J</b><svg><use href="#s-diamond"/></svg></span>
-                <div class="pcard__body spell">
-                  <label class="spell__label" for="spell-input">Type a sentence with a typo</label>
-                  <input id="spell-input" class="spell__input" type="text" value="she was not a womn who" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-spell-input>
-                  <p class="spell__render" data-spell-render aria-hidden="true"></p>
-                  <ol class="spell__cands" data-spell-cands aria-live="polite"></ol>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <p class="caption">Runs in your browser: a JavaScript trie with bigram context from the same Pride and Prejudice text the model trained on. A light cousin of the PyTorch reranker, not the model itself.</p>
-        </div>
-      </article>
-
-      <div class="index">
-        <h3 class="index__title">The rest of the deck</h3>
-        <ul class="index__list">
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="diamond" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>10</b><svg><use href="#s-diamond"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">Wells Fargo FX</span>
-              <span class="row__kind">Project lead · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>A foreign-exchange web app for the Notre Dame Data Club on Wells Fargo’s FX rate-sheet API. Live buy and sell rates for USD, EUR, GBP and JPY, a multi-currency wallet you can fund and convert between, and accounts with Argon2-hashed passwords and session cookies page scripts can’t read. I lead a 10-person team, set the creative direction, and mentor members new to full-stack work.</p>
-              <p class="stack">React · FastAPI · SQLite · Argon2</p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="club" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>9</b><svg><use href="#s-club"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">Brainbreak</span>
-              <span class="row__kind">iOS app + API · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>Upload class notes, get multiple-choice quizzes as notifications you answer without opening the app. Classmates split a set of notes with invite codes. A SwiftUI client over a FastAPI backend, with a free offline card generator by default.</p>
-              <p class="stack">Swift · SwiftUI · FastAPI · Python</p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="heart" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>8</b><svg><use href="#s-heart"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">Forge</span>
-              <span class="row__kind">AI coding tutor · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>A JavaScript tutor where Claude generates projects themed around your interests, each aimed at language features you haven’t covered yet. Monaco editor, a sandboxed iframe runner, three-step progressive hints and an explain-it chat, behind a thin Express proxy that keeps the API key off the client.</p>
-              <p class="stack">React · Vite · Express · Claude API · Monaco</p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="spade" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>7</b><svg><use href="#s-spade"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">SOLAS</span>
-              <span class="row__kind">Applicant data &amp; NLP · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>Two-plus years of club application data, analyzed for admission trends and turned into process changes. A scikit-learn text classifier predicts first-choice selection from open responses, served through a small Flask app with charts that explain each prediction.</p>
-              <p class="stack">Python · scikit-learn · Flask</p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="diamond" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>6</b><svg><use href="#s-diamond"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">Workflow Field Guide</span>
-              <span class="row__kind">Published guide · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>A practical guide to spotting automation opportunities, with an observation sheet, a scorecard for comparing pilot estimates, and an assessment template with a worked example.</p>
-              <p><a class="link" href="https://jrefstrupalvear.github.io/workflow-field-guide/" target="_blank" rel="noopener">Read the guide<svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="club" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>5</b><svg><use href="#s-club"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">La Liga Scraper</span>
-              <span class="row__kind">Data collection · 2026</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>Season-long player performance pulled from FotMob by reading the JSON embedded in each page rather than calling the API, with a ten-game minimum before a player’s averages count.</p>
-              <p><a class="link" href="https://github.com/jrefstrupalvear/WebScraper" target="_blank" rel="noopener">View on GitHub<svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
-            </div></div>
-          </li>
-          <li class="row">
-            <button class="row__head" type="button" aria-expanded="false">
-              <span class="mini" data-suit="spade" aria-hidden="true"><span class="mini__inner"><span class="mini__face"><b>4</b><svg><use href="#s-spade"/></svg></span><span class="mini__back"></span></span></span>
-              <span class="row__name">Terminal Blackjack</span>
-              <span class="row__kind">C · 2025</span>
-              <span class="row__plus" aria-hidden="true"></span>
-            </button>
-            <div class="row__body"><div class="row__clip">
-              <p>A multi-round card-game engine in C with struct-based state for hands and splits. Input is parsed defensively without <code>scanf</code>, so malformed input can’t overflow a buffer or slip past type coercion. The first card trick in this deck.</p>
-              <p class="stack">C</p>
-            </div></div>
-          </li>
-        </ul>
       </div>
+      <div class="table" data-table="oil" aria-hidden="true"></div>
     </section>
 
-    <!-- ACT III: THE DEAL -->
-    <section class="exp" id="experience" aria-labelledby="exp-title" data-deal-section>
-      <header class="section-head">
-        <h2 id="exp-title" class="display display--section">Experience</h2>
-        <p class="section-head__note">Dealt face up, most recent first.</p>
-      </header>
-      <ol class="exp__spread">
-        <li class="job">
-          <div class="pcard pcard--job" data-back="red">
-            <div class="pcard__inner">
-              <div class="pcard__face">
-                <span class="idx idx--tl"><b>K</b><svg><use href="#s-spade"/></svg></span>
-                <span class="idx idx--br"><b>K</b><svg><use href="#s-spade"/></svg></span>
-                <div class="pcard__body jobcard">
-                  <p class="jobcard__when mono">08.2026 — now</p>
-                  <h3 class="jobcard__role">Undergraduate Research Assistant</h3>
-                  <p class="jobcard__org">Center for Research Computing<br>Notre Dame, IN</p>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <ul class="job__points">
-            <li>Developing BotHunterX toward NSF controls 11 (critical infrastructure inventory) and 12 (vulnerability tracking and remediation).</li>
-            <li>Designing dynamic honeypotting and a distributed Linux test environment that hosts adversarial bots and splits Nmap scanning loads.</li>
-          </ul>
-        </li>
-        <li class="job">
-          <div class="pcard pcard--job" data-back="red">
-            <div class="pcard__inner">
-              <div class="pcard__face pcard__face--red">
-                <span class="idx idx--tl"><b>K</b><svg><use href="#s-diamond"/></svg></span>
-                <span class="idx idx--br"><b>K</b><svg><use href="#s-diamond"/></svg></span>
-                <div class="pcard__body jobcard">
-                  <p class="jobcard__when mono">08.2026 — now</p>
-                  <h3 class="jobcard__role">Project Lead, Wells Fargo FX</h3>
-                  <p class="jobcard__org">Notre Dame Data Club<br>Notre Dame, IN</p>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <ul class="job__points">
-            <li>Leading 10 students building an FX tool on the Wells Fargo API with React, FastAPI and SQLite.</li>
-            <li>Set the product’s creative direction, including a gamified bank-trading concept; mentor newcomers to full-stack development.</li>
-          </ul>
-        </li>
-        <li class="job">
-          <div class="pcard pcard--job" data-back="red">
-            <div class="pcard__inner">
-              <div class="pcard__face pcard__face--red">
-                <span class="idx idx--tl"><b>K</b><svg><use href="#s-heart"/></svg></span>
-                <span class="idx idx--br"><b>K</b><svg><use href="#s-heart"/></svg></span>
-                <div class="pcard__body jobcard">
-                  <p class="jobcard__when mono">05.2026 — 07.2026</p>
-                  <h3 class="jobcard__role">Software Engineering Intern</h3>
-                  <p class="jobcard__org">AILO Data Solutions<br>Copenhagen, Denmark</p>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <ul class="job__points">
-            <li>Built the Data Maturity Assessment from a React/Vite prototype into the Next.js App Router with next-intl.</li>
-            <li>Routed results to separate analytics and lead-capture channels with dual Web3Forms endpoints; hand-built every component through Figma cycles, no UI framework.</li>
-          </ul>
-        </li>
-        <li class="job">
-          <div class="pcard pcard--job" data-back="red">
-            <div class="pcard__inner">
-              <div class="pcard__face">
-                <span class="idx idx--tl"><b>K</b><svg><use href="#s-club"/></svg></span>
-                <span class="idx idx--br"><b>K</b><svg><use href="#s-club"/></svg></span>
-                <div class="pcard__body jobcard">
-                  <p class="jobcard__when mono">2025 — 05.2029</p>
-                  <h3 class="jobcard__role">B.S. Computer Science</h3>
-                  <p class="jobcard__org">University of Notre Dame<br>GPA 3.93</p>
-                </div>
-              </div>
-              <div class="pcard__back" aria-hidden="true"></div>
-            </div>
-          </div>
-          <ul class="job__points">
-            <li>Computer Organization, Data Structures, Software Systems, Discrete Mathematics.</li>
-          </ul>
-        </li>
-      </ol>
-    </section>
-
-    <!-- ACT IV: THE COLOR CHANGE -->
-    <section class="about" id="about" aria-labelledby="about-title">
-      <div class="about__trick">
-        <div class="pcard pcard--hello" data-hello-card aria-hidden="true">
+    <!-- ACT II · TRIUMPH -->
+    <section class="scene" id="triumph" data-scene="triumph" aria-labelledby="a2-title">
+      <div class="scene__text">
+        <h2 id="a2-title" class="act__title">Triumph</h2>
+        <p class="act__sub">Data Maturity Assessment <i></i> SWE Intern, AILO Data Solutions, Copenhagen <i></i> May – Jul 2026</p>
+        <div class="beats">
+          <div class="beat"><p>Dai Vernon’s Triumph: a deck is shuffled face up into face down, a hopeless mess. One snap, and every card rights itself except the one the spectator chose. This is how I built a survey that does the same thing to a company’s data.</p></div>
+          <div class="beat"><p><b>The mess.</b> AILO helps companies put their data to work. Every first conversation starts the same way: some things the client knows, some they’re guessing, all of it shuffled together. Untangling it took a consultant and a meeting.</p></div>
+          <div class="beat"><p><b>The conditions.</b> The brief: turn that meeting into something a stranger finishes from a LinkedIn ad. That fixed the rules of the trick.</p>
+            <ul class="conditions"><li>Ten questions, at most.</li><li>End on one specific next step, not a score.</li><li>English and Danish.</li><li>It has to feel like play, not a form.</li></ul></div>
+          <div class="beat"><p><b>The ladder.</b> Five technical questions form a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below it; you can’t forecast from data you can’t find. Profile and team questions go to the side: they shape AILO’s follow-up, not the reveal.</p></div>
+          <div class="beat"><p><b>The cut-off.</b> Every answer scores 1–4 and decides whether the ladder continues. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer is a stop: predict and deploy are never asked, because no answer there could change the outcome.</p></div>
+          <div class="beat"><p><b>The sort.</b> Every weak answer becomes a suggestion, ranked lowest score first. Structure and surface tie at 2. JavaScript’s sort is stable, so the tie keeps ladder order and the deeper rung wins.</p><pre class="code"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
+          <div class="beat"><p><b>Triumph.</b> Square the deck and spread it again. Every card is face down except one: structure, the gap sitting under everything else.</p></div>
+          <div class="beat"><p><b>Why it had to be that card.</b> The visitor answers freely, and the outcome is still fixed. Lowest score ranks first, ties go to the deeper rung, and a low foundational answer ends the climb. Given these answers, no other card could come up. That’s what makes it feel like magic, and what makes it trustworthy.</p><p class="note">The reveal reads, roughly: make your data trustworthy by default by automating validation and standardising how it’s entered.</p></div>
+          <div class="beat"><p><b>The visible half.</b> On screen, each answer pulls one drifting dot into a ring. Idle drift, quadratic-falloff cursor repulsion and staggered migration all write through one ticker path, so they never fight over a transform. I prototyped it in React + Vite, ported it into AILO’s Next.js App Router with next-intl, routed results to two Web3Forms endpoints, and hand-built every component from Figma.</p><p class="stack">TypeScript · React · Next.js · GSAP · Figma</p></div>
+        </div>
+      </div>
+      <div class="table" data-table="triumph" aria-hidden="true"></div>
+      <div class="demo demo--ring" data-demo="ring">
+        <div class="pcard pcard--demo" data-back="red">
           <div class="pcard__inner">
-            <div class="pcard__face">
-              <span class="idx idx--tl"><b data-hello-rank>A</b><svg><use href="#s-heart" data-hello-suit/></svg></span>
-              <span class="idx idx--br"><b data-hello-rank>A</b><svg><use href="#s-heart" data-hello-suit/></svg></span>
+            <div class="pcard__face pcard__face--red">
+              <span class="idx idx--tl"><b>Q</b><svg><use href="#s-heart"/></svg></span>
+              <span class="idx idx--br"><b>Q</b><svg><use href="#s-heart"/></svg></span>
+              <div class="pcard__body ring">
+                <svg class="ring__svg" viewBox="0 0 300 300" data-ring aria-hidden="true"></svg>
+                <p class="ring__q" data-ring-q>Where does most of your data live today?</p>
+                <div class="ring__answers" data-ring-answers></div>
+              </div>
+            </div>
+            <div class="pcard__back" aria-hidden="true"></div>
+          </div>
+        </div>
+        <p class="caption">A small rebuild of the mechanic with sample questions. Push the dots, then answer.</p>
+      </div>
+    </section>
+
+    <!-- ACT III · THE SPELLING TRICK -->
+    <section class="scene" id="spelling" data-scene="spell" aria-labelledby="a3-title">
+      <div class="scene__text">
+        <h2 id="a3-title" class="act__title">The Spelling Trick</h2>
+        <p class="act__sub">Context-Aware Spell Checker <i></i> Data Structures final <i></i> Apr 2026</p>
+        <div class="beats">
+          <div class="beat"><p>An old principle: name a card, then deal one card for each letter as you spell it, and the last card lands on the selection. My spell checker spells its way to the right word the same way. A typo comes in: <b>womn</b>.</p></div>
+          <div class="beat"><p><b>The trie.</b> Each letter is one step down a trie built over a 108,000-word dictionary: O(m) to insert or search, and it loads in 0.34 s. Allow up to two edits and the walk reaches every word nearby. Here that’s <b>woman</b> and <b>women</b>.</p></div>
+          <div class="beat"><p><b>The context.</b> Spelling alone can’t choose. A PyTorch language model (64-dim embeddings, a 4-word window, a 14,110-word vocabulary) reads the words around the gap. After “not a”, it’s woman. On 2,000 synthetic typos: 95% top-1 in-sample, against 81% for frequency alone.</p></div>
+          <div class="beat"><p><b>Your turn.</b> The card is live. Type a sentence with a typo in it.</p><p class="note">Runs in your browser: a JavaScript trie with bigram context from the same Pride and Prejudice text the model trained on. A light cousin of the PyTorch reranker, not the model itself.</p><p class="stack">Python · PyTorch · Tries · Edit distance</p></div>
+        </div>
+      </div>
+      <div class="table" data-table="spell" aria-hidden="true"></div>
+      <div class="demo demo--spell" data-demo="spell">
+        <div class="pcard pcard--demo" data-back="blue">
+          <div class="pcard__inner">
+            <div class="pcard__face pcard__face--red">
+              <span class="idx idx--tl"><b>J</b><svg><use href="#s-diamond"/></svg></span>
+              <span class="idx idx--br"><b>J</b><svg><use href="#s-diamond"/></svg></span>
+              <div class="pcard__body spell">
+                <label class="spell__label" for="spell-input">Type a sentence with a typo</label>
+                <input id="spell-input" class="spell__input" type="text" value="she was not a womn who" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-spell-input>
+                <p class="spell__render" data-spell-render aria-hidden="true"></p>
+                <ol class="spell__cands" data-spell-cands aria-live="polite"></ol>
+              </div>
+            </div>
+            <div class="pcard__back" aria-hidden="true"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ACT IV · RIBBON SPREAD -->
+    <section class="scene" id="deck" data-scene="ribbon" aria-labelledby="a4-title">
+      <div class="scene__text">
+        <h2 id="a4-title" class="act__title">Ribbon Spread</h2>
+        <p class="act__sub">Everything else on the workbench</p>
+        <div class="beats">
+          <div class="beat"><p>A ribbon spread: the whole deck in one stroke across the table. These are the other things I’ve built.</p></div>
+          <div class="beat"><p>Lift one end, and the whole spread turns over.</p></div>
+          <div class="beat"><p>Seven more, face up.</p></div>
+          <div class="beat beat--m"><p>And the rest of the hand.</p></div>
+        </div>
+      </div>
+      <div class="table table--grid" data-table="ribbon">
+        <article class="tcard" data-rank="10" data-suit="diamond">
+          <h3>Wells Fargo FX</h3><p class="tcard__kind">Project lead · 2026</p>
+          <p>FX rates and a multi-currency wallet on Wells Fargo’s API, with Argon2 auth. I lead a 10-person team.</p>
+          <p class="tcard__stack">React · FastAPI · SQLite</p>
+        </article>
+        <article class="tcard" data-rank="9" data-suit="club">
+          <h3>Brainbreak</h3><p class="tcard__kind">iOS app · 2026</p>
+          <p>Class notes become quiz notifications you answer without opening the app.</p>
+          <p class="tcard__stack">SwiftUI · FastAPI</p>
+        </article>
+        <article class="tcard" data-rank="8" data-suit="heart">
+          <h3>Forge</h3><p class="tcard__kind">AI coding tutor · 2026</p>
+          <p>Claude generates projects themed on your interests, aimed at what you haven’t learned yet.</p>
+          <p class="tcard__stack">React · Express · Claude API</p>
+        </article>
+        <article class="tcard" data-rank="7" data-suit="spade">
+          <h3>SOLAS</h3><p class="tcard__kind">Data &amp; NLP · 2026</p>
+          <p>Two years of club applications analyzed; a text classifier predicts first-choice selection.</p>
+          <p class="tcard__stack">scikit-learn · Flask</p>
+        </article>
+        <article class="tcard" data-rank="6" data-suit="diamond">
+          <h3>Workflow Field Guide</h3><p class="tcard__kind">Guide · 2026</p>
+          <p>A practical guide to spotting automation opportunities.</p>
+          <p><a class="link" href="https://jrefstrupalvear.github.io/workflow-field-guide/" target="_blank" rel="noopener">Read it<svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
+        </article>
+        <article class="tcard" data-rank="5" data-suit="club">
+          <h3>La Liga Scraper</h3><p class="tcard__kind">Data · 2026</p>
+          <p>Season stats pulled from the JSON embedded in FotMob’s pages.</p>
+          <p><a class="link" href="https://github.com/jrefstrupalvear/WebScraper" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-out"/></svg></a></p>
+        </article>
+        <article class="tcard" data-rank="4" data-suit="spade">
+          <h3>Terminal Blackjack</h3><p class="tcard__kind">C · 2025</p>
+          <p>Multi-round blackjack with splits and scanf-free input parsing. The first card trick in this deck.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ACT V · THE DEAL -->
+    <section class="scene" id="experience" data-scene="deal" aria-labelledby="a5-title">
+      <div class="scene__text">
+        <h2 id="a5-title" class="act__title">The Deal</h2>
+        <p class="act__sub">Experience and education</p>
+        <div class="beats">
+          <div class="beat"><p>Four kings, dealt face up, most recent first. The full story is in the résumé.</p>
+            <p><a class="btn btn--solid btn--sm" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a></p></div>
+        </div>
+      </div>
+      <div class="table table--grid" data-table="deal">
+        <article class="tcard tcard--job" data-rank="K" data-suit="spade">
+          <p class="tcard__when">08.2026 – now</p><h3>Undergraduate Research Assistant</h3>
+          <p class="tcard__kind">Center for Research Computing, Notre Dame</p>
+          <p>BotHunterX, honeypots and a distributed Linux test bed for NSF controls 11 and 12.</p>
+        </article>
+        <article class="tcard tcard--job" data-rank="K" data-suit="diamond">
+          <p class="tcard__when">08.2026 – now</p><h3>Project Lead, Wells Fargo FX</h3>
+          <p class="tcard__kind">Notre Dame Data Club</p>
+          <p>Leading 10 students; set the creative direction and mentor newcomers to full-stack.</p>
+        </article>
+        <article class="tcard tcard--job" data-rank="K" data-suit="heart">
+          <p class="tcard__when">05.2026 – 07.2026</p><h3>Software Engineering Intern</h3>
+          <p class="tcard__kind">AILO Data Solutions, Copenhagen</p>
+          <p>Data Maturity Assessment, from React prototype to Next.js and next-intl.</p>
+        </article>
+        <article class="tcard tcard--job" data-rank="K" data-suit="club">
+          <p class="tcard__when">2025 – 05.2029</p><h3>B.S. Computer Science</h3>
+          <p class="tcard__kind">University of Notre Dame · GPA 3.93</p>
+          <p>Computer Organization, Data Structures, Software Systems, Discrete Math.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ACT VI · COLOR CHANGE -->
+    <section class="scene" id="about" data-scene="color" aria-labelledby="a6-title">
+      <div class="scene__text">
+        <h2 id="a6-title" class="act__title">Color Change</h2>
+        <p class="act__sub">About me</p>
+        <div class="beats">
+          <div class="beat"><p>I’m a Notre Dame computer science student based out of San Jose. Last summer I shipped product in Copenhagen; now I split my time between coursework and security research at the Center for Research Computing.</p></div>
+          <div class="beat"><p>I like the seam where systems meet people. A detection pipeline is only useful if someone can read its dashboard, and a ranking model only matters once its answer feels obvious. So I work both sides: algorithms in C, models in PyTorch, and the motion details that make an interface feel effortless.</p></div>
+          <div class="beat"><dl class="skills">
+            <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, Java, Swift, HTML/CSS</dd></div>
+            <div><dt>Frameworks</dt><dd>React, Next.js, Node.js, Express, FastAPI, Flask, PyTorch, SwiftUI, GSAP</dd></div>
+            <div><dt>Tools</dt><dd>Git, Linux, SQLite, Nmap, Figma, Xcode, Vite</dd></div>
+          </dl></div>
+          <div class="beat"><p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish. B.S. Computer Science, University of Notre Dame, May 2029, GPA 3.93.</p></div>
+        </div>
+      </div>
+      <div class="table" data-table="color" aria-hidden="true">
+        <div class="pcard pcard--hello" data-hello-card>
+          <div class="pcard__inner">
+            <div class="pcard__face" data-hello-face>
+              <span class="idx idx--tl"><b>A</b><svg><use href="#s-heart" data-hello-suit/></svg></span>
+              <span class="idx idx--br"><b>A</b><svg><use href="#s-heart" data-hello-suit/></svg></span>
               <div class="pcard__body hello">
                 <span class="hello__word" data-hello-word>Hello.</span>
                 <span class="hello__lang" data-hello-lang>English</span>
               </div>
             </div>
-            <div class="pcard__back" data-hello-back></div>
+            <div class="pcard__back" data-hello-back><span class="pcard__sheen"></span></div>
           </div>
         </div>
-        <p class="caption">Four languages, two back colors, one card.</p>
-      </div>
-      <div class="about__text">
-        <h2 id="about-title" class="display display--section">About</h2>
-        <p>I’m a Notre Dame computer science student based out of San Jose. Last summer I shipped product in Copenhagen; now I split my time between coursework and security research at the Center for Research Computing.</p>
-        <p>I like the seam where systems meet people. A detection pipeline is only useful if someone can read its dashboard, and a ranking model only matters once its answer feels obvious. So I work both sides: algorithms in C, models in PyTorch, and the motion details that make an interface feel effortless.</p>
-        <p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish.</p>
-        <dl class="skills">
-          <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, Java, Swift, HTML/CSS</dd></div>
-          <div><dt>Frameworks</dt><dd>React, Next.js, Node.js, Express, FastAPI, Flask, PyTorch, SwiftUI, GSAP</dd></div>
-          <div><dt>Tools</dt><dd>Git, Linux, SQLite, Nmap, Figma, Xcode, Vite</dd></div>
-        </dl>
       </div>
     </section>
 
-    <!-- ACT V: THE FORCE -->
-    <section class="contact" id="contact" aria-labelledby="contact-title">
-      <header class="contact__head">
-        <h2 id="contact-title" class="display display--contact">Pick a card.</h2>
-        <p class="contact__sub" data-force-sub>Any card. Go on.</p>
-      </header>
-      <div class="force" data-force role="group" aria-label="Five face-down cards. Choosing any one reveals the résumé.">
-      </div>
-      <div class="contact__grid">
-        <div class="contact__mail">
-          <a class="contact__email" href="mailto:jrefstru@nd.edu">jrefstru@nd.edu</a>
-          <button class="btn btn--chip" type="button" data-copy="jrefstru@nd.edu"><span data-copy-label>Copy</span></button>
+    <!-- ACT VII · THE FORCE -->
+    <section class="scene scene--force" id="contact" data-scene="force" aria-labelledby="a7-title">
+      <div class="scene__text">
+        <h2 id="a7-title" class="act__title">The Force</h2>
+        <p class="act__sub" data-force-sub>Pick a card. Any card.</p>
+        <div class="contact">
+          <div class="contact__mail">
+            <a class="contact__email" href="mailto:jrefstru@nd.edu">jrefstru@nd.edu</a>
+            <button class="btn btn--chip" type="button" data-copy="jrefstru@nd.edu"><span data-copy-label>Copy</span></button>
+          </div>
+          <ul class="contact__links">
+            <li><a class="link" href="https://www.linkedin.com/in/joshua-refstrup-alvear" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a class="link" href="https://github.com/jrefstrupalvear" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
+            <li><a class="link" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf">Résumé (PDF)<svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
+          </ul>
+          <p class="foot">© 2026 Joshua Refstrup Alvear. Hand-built; set in Anybody and Schibsted Grotesk.</p>
         </div>
-        <ul class="contact__links">
-          <li><a class="link" href="https://www.linkedin.com/in/joshua-refstrup-alvear" target="_blank" rel="noopener">LinkedIn<svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
-          <li><a class="link" href="https://github.com/jrefstrupalvear" target="_blank" rel="noopener">GitHub<svg aria-hidden="true"><use href="#i-out"/></svg></a></li>
-          <li><a class="link" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf">Résumé (PDF)<svg aria-hidden="true"><use href="#i-down"/></svg></a></li>
-        </ul>
       </div>
-      <footer class="foot">
-        <p>© 2026 Joshua Refstrup Alvear</p>
-        <p>Hand-built. Set in Anybody and Schibsted Grotesk. No cards were harmed.</p>
-      </footer>
+      <div class="table" data-table="force" data-force role="group" aria-label="Five face-down cards. Choosing any one reveals the résumé."></div>
     </section>
+
+    <!-- The act cards: fan in the prologue, dock during the show -->
+    <div class="deck" data-deck></div>
   </main>
 
+  <nav class="hud" aria-label="Routine controls" data-hud>
+    <p class="hud__where" aria-live="polite"><span data-hud-act>Prologue</span><span class="hud__count mono" data-hud-count></span></p>
+    <div class="hud__btns">
+      <button type="button" class="hud__btn" data-prev aria-label="Previous move"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
+      <button type="button" class="hud__btn" data-next aria-label="Next move"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
+    </div>
+    <p class="hud__hint">Scroll, swipe or use the arrow keys. Each one is a single move.</p>
+  </nav>
+
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.13/dist/lenis.min.js"></script>
-  <script src="main.js"></script>
+  <script src="main.js?v=7"></script>
 </body>
 </html>
