@@ -1,360 +1,138 @@
-/* Joshua Refstrup Alvear — portfolio. Every motion is a card move. */
+/* Joshua Refstrup Alvear — the routine.
+   The page never scrolls. Every scroll, swipe or key press performs one move
+   on a single GSAP timeline, and each move ends on a resting pose (a "stop"). */
 (() => {
   "use strict";
 
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const hasGsap = typeof window.gsap !== "undefined";
+  const SHOW = document.documentElement.classList.contains("show") && typeof window.gsap !== "undefined";
+  if (!SHOW) document.documentElement.className = "read";
   const RED = "#b81f2d", BLUE = "#1e3c9e";
   const SUITS = { spade: false, club: false, heart: true, diamond: true }; // true = red
+  const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+  const rng = (seed) => () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
 
-  /* ── Card factory ─────────────────────────────────────────── */
-  function cardHTML({ rank, suit, back = "red", body = "", bodyClass = "" }) {
+  /* ── Cards ─────────────────────────────────────────────────── */
+  const idxHTML = (rank, suit) => `<b>${rank}</b><svg><use href="#s-${suit}"/></svg>`;
+  function cardHTML({ rank, suit, back = "red", body = "", bodyClass = "", extra = "" }) {
     const red = SUITS[suit] ? " pcard__face--red" : "";
-    const idx = `<b>${rank}</b><svg><use href="#s-${suit}"/></svg>`;
-    return `<div class="pcard" data-back="${back}"><div class="pcard__inner">
+    return `<div class="pcard__inner">
       <div class="pcard__face${red}">
-        <span class="idx idx--tl">${idx}</span><span class="idx idx--br">${idx}</span>
-        <div class="pcard__body ${bodyClass}">${body}</div>
+        <span class="idx idx--tl">${idxHTML(rank, suit)}</span><span class="idx idx--br">${idxHTML(rank, suit)}</span>
+        ${extra}<div class="pcard__body ${bodyClass}">${body}</div>
       </div>
       <div class="pcard__back" aria-hidden="true"></div>
-    </div></div>`;
+    </div>`;
+  }
+  function makeCard(opts, cls = "pcard t") {
+    const d = document.createElement("div");
+    d.className = cls;
+    d.dataset.back = opts.back || "red";
+    d.innerHTML = cardHTML(opts);
+    return d;
   }
   const inner = (el) => el.querySelector(".pcard__inner");
 
-  /* ── Smooth scroll ────────────────────────────────────────── */
-  let lenis = null;
-  if (hasGsap) gsap.registerPlugin(ScrollTrigger);
-  if (!reduce && typeof window.Lenis !== "undefined") {
-    lenis = new Lenis({ lerp: 0.095, wheelMultiplier: 1 });
-    window.__lenis = lenis;
-    if (hasGsap) {
-      lenis.on("scroll", ScrollTrigger.update);
-      gsap.ticker.add((t) => lenis.raf(t * 1000));
-      gsap.ticker.lagSmoothing(0);
-    } else {
-      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
-      requestAnimationFrame(raf);
-    }
-  }
-  $$('a[href^="#"]').forEach((a) => {
-    a.addEventListener("click", (e) => {
-      const id = a.getAttribute("href");
-      const target = id === "#top" ? 0 : $(id);
-      if (target === null) return;
-      e.preventDefault();
-      if (lenis) lenis.scrollTo(target, { duration: 1.4, easing: (t) => 1 - Math.pow(1 - t, 4) });
-      else if (target === 0) scrollTo({ top: 0, behavior: "smooth" });
-      else target.scrollIntoView({ behavior: "smooth" });
-    });
+  // Turn the <article class="tcard"> entries into real cards (both modes).
+  $$("article.tcard").forEach((a) => {
+    const { rank, suit } = a.dataset;
+    const kids = [...a.childNodes];
+    a.classList.add("pcard", "t");
+    a.dataset.back = a.classList.contains("tcard--job") ? "red" : "blue";
+    a.innerHTML = cardHTML({ rank, suit, bodyClass: "tface" });
+    const body = $(".tface", a);
+    kids.forEach((k) => body.appendChild(k));
   });
 
-  /* ── Nav state ────────────────────────────────────────────── */
-  const nav = $(".nav");
-  let lastY = 0;
-  const onScroll = () => {
-    const y = scrollY;
-    nav.classList.toggle("is-scrolled", y > 40);
-    nav.classList.toggle("is-hidden", y > lastY + 4 && y > 600);
-    if (y < lastY - 4) nav.classList.remove("is-hidden");
-    lastY = y;
-  };
-  addEventListener("scroll", onScroll, { passive: true });
-
-  /* ── ACT I: the fan ───────────────────────────────────────── */
-  const hero = $("[data-hero]");
-  const table = $("[data-fan]");
-  const SKILLS = [
-    ["A", "spade", "Python"], ["K", "heart", "React"], ["Q", "diamond", "TypeScript"],
-    ["J", "club", "PyTorch"], ["10", "spade", "C"], ["9", "heart", "Swift"],
-    ["8", "club", "FastAPI"], ["7", "diamond", "Next.js"], ["6", "spade", "Nmap"],
+  /* ── The acts ──────────────────────────────────────────────── */
+  const ACTS = [
+    { id: "bothunterx", scene: "oil", name: "Oil and Water", proj: "BotHunterX", rank: "A", suit: "spade", roman: "I" },
+    { id: "triumph", scene: "triumph", name: "Triumph", proj: "AILO Data Maturity Assessment", rank: "Q", suit: "heart", roman: "II" },
+    { id: "spelling", scene: "spell", name: "The Spelling Trick", proj: "Context-Aware Spell Checker", rank: "J", suit: "diamond", roman: "III" },
+    { id: "deck", scene: "ribbon", name: "Ribbon Spread", proj: "Everything else", rank: "10", suit: "club", roman: "IV" },
+    { id: "experience", scene: "deal", name: "The Deal", proj: "Experience", rank: "K", suit: "spade", roman: "V" },
+    { id: "about", scene: "color", name: "Color Change", proj: "About me", rank: "A", suit: "heart", roman: "VI" },
+    { id: "contact", scene: "force", name: "The Force", proj: "Contact", rank: "J", suit: "heart", roman: "VII" },
   ];
-  const isNarrow = () => innerWidth < 860;
-  const fanCount = isNarrow() ? 7 : 9;
-  const fanCards = SKILLS.slice(0, fanCount).map(([rank, suit, label], i) => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "fan-card";
-    b.setAttribute("aria-label", `Card ${i + 1}, face down. Turn it over.`);
-    b.innerHTML = `<div class="fan-card__lift">${cardHTML({
-      rank, suit, back: "red", bodyClass: "skillface",
-      body: `<svg aria-hidden="true"><use href="#s-${suit}"/></svg><span>${label}</span>`,
-    })}</div>`;
-    b.dataset.label = label;
-    table.appendChild(b);
-    return b;
-  });
-  const fanAngle = (i, n) => {
-    const spread = isNarrow() ? 56 : 64;
-    return -spread / 2 + (i * spread) / (n - 1);
-  };
+  const sceneOf = (a) => $(`[data-scene="${a.scene}"]`);
+  const tableOf = (a) => $(`[data-table="${a.scene}"]`);
 
-  // The drawn card
-  const drawn = $("[data-drawn]");
-  drawn.innerHTML = cardHTML({
-    rank: "A", suit: "diamond", back: "red", bodyClass: "drawnface",
-    body: `<svg aria-hidden="true"><use href="#s-diamond"/></svg><p>Your card is the work.</p><small>Keep scrolling</small>`,
-  });
-
-  // Split the name into letters for the vanish
-  const nameEl = $("[data-vanish]");
-  $$(".hero__line", nameEl).forEach((line) => {
+  /* ── Name: split into letters for the vanish ───────────────── */
+  $$(".hero__line").forEach((line) => {
     line.innerHTML = line.textContent.split(" ")
       .map((w) => `<span class="w">${[...w].map((c) => `<span class="ch">${c}</span>`).join("")}</span>`).join(" ");
   });
-  const chars = $$(".ch", nameEl);
 
-  function flipFan(card, faceUp) {
-    card.dataset.up = faceUp ? "1" : "";
-    card.setAttribute("aria-label", faceUp ? `${card.dataset.label}. Turn it back over.` : "Face-down card. Turn it over.");
-    if (!hasGsap || reduce) { inner(card).style.transform = `rotateY(${faceUp ? 0 : 180}deg)`; return; }
-    gsap.to(inner(card), { rotationY: faceUp ? 0 : 180, duration: 0.9, ease: "power3.out", overwrite: true });
-  }
-  fanCards.forEach((c) => c.addEventListener("click", () => flipFan(c, !c.dataset.up)));
+  /* ── Hello card: four stacked faces ────────────────────────── */
+  const HELLO = [
+    { w: "Hello.", l: "English", s: "heart" },
+    { w: "Hola.", l: "Español", s: "spade" },
+    { w: "Bonjour.", l: "Français", s: "diamond" },
+    { w: "Hej.", l: "Dansk", s: "club" },
+  ];
+  const helloFace = $("[data-hello-face]");
+  helloFace.innerHTML = HELLO.map((h, i) => {
+    const col = SUITS[h.s] ? "var(--red)" : "var(--ink)";
+    return `<div class="hlayer" style="--suit:${col};position:absolute;inset:0;${i ? "opacity:0;visibility:hidden" : ""}">
+      <span class="idx idx--tl">${idxHTML("A", h.s)}</span><span class="idx idx--br">${idxHTML("A", h.s)}</span>
+      <div class="pcard__body hello"><span class="hello__word">${h.w}</span><span class="hello__lang">${h.l}</span></div></div>`;
+  }).join("");
 
-  if (hasGsap) {
-    fanCards.forEach((c) => gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }));
-    gsap.set(inner(drawn), { rotationY: 180, transformPerspective: 1400 });
-  } else {
-    fanCards.forEach((c) => (inner(c).style.transform = "rotateY(180deg)"));
-  }
-
-  if (hasGsap && !reduce) {
-    // Opening: the deck rises and ribbons into a fan
-    const intro = gsap.timeline({ delay: 0.15 });
-    intro
-      .from(chars, { yPercent: 110, opacity: 0, duration: 1.1, ease: "expo.out", stagger: 0.022 })
-      .from("[data-hero-foot] > *", { y: 24, opacity: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.35)
-      .fromTo(fanCards, { y: "60vh", rotation: 0 }, { y: 0, duration: 1.1, ease: "expo.out", stagger: 0.03 }, 0.2)
-      .to(fanCards, { rotation: (i) => fanAngle(i, fanCount), duration: 1.4, ease: "expo.out", stagger: 0.035 }, 0.95)
-      .from("[data-hint]", { opacity: 0, duration: 0.8 }, 1.8);
-
-    // Scrolling: square the deck, vanish the name, draw a card
-    const deckCenter = () => {
-      const tr = table.getBoundingClientRect();
-      const hr = hero.getBoundingClientRect();
-      const c = fanCards[0];
-      const w = c.offsetWidth, h = w * 1.4;
-      const b = parseFloat(getComputedStyle(c).bottom) || 0;
-      return { x: tr.left - hr.left, y: hr.height - b - h / 2, w };
-    };
-    const top = fanCards[fanCards.length - 1];
-    const act1 = gsap.timeline({
-      scrollTrigger: {
-        trigger: hero, start: "top top", end: () => "+=" + innerHeight * 1.5,
-        pin: true, scrub: 0.9, anticipatePin: 1, invalidateOnRefresh: true,
-        onUpdate: (st) => {
-          if (st.progress > 0.02) fanCards.forEach((c) => c.dataset.up && flipFan(c, false));
-        },
-      },
-    });
-    act1
-      .to(fanCards, { rotation: 0, duration: 0.3, ease: "power2.inOut", stagger: { each: 0.012, from: "edges" } }, 0)
-      .to("[data-hint]", { opacity: 0, duration: 0.1 }, 0)
-      .to(chars, {
-        opacity: 0, filter: "blur(14px)", yPercent: -40, scale: 1.15,
-        duration: 0.32, ease: "power2.in", stagger: { each: 0.006, from: "random" },
-      }, 0.12)
-      .to("[data-hero-foot]", { opacity: 0, y: -20, duration: 0.25 }, 0.12)
-      .set(drawn, { visibility: "visible" }, 0.3)
-      .set(top, { opacity: 0 }, 0.3)
-      .fromTo(drawn, {
-        x: () => deckCenter().x - hero.offsetWidth / 2,
-        y: () => deckCenter().y - hero.offsetHeight / 2,
-        scale: () => deckCenter().w / drawn.offsetWidth,
-        rotation: 0,
-      }, { x: 0, y: () => -innerHeight * 0.03, scale: 1, rotation: -3, duration: 0.42, ease: "power3.inOut", immediateRender: false }, 0.3)
-      .to(inner(drawn), { rotationY: 0, duration: 0.3, ease: "power2.inOut" }, 0.5)
-      .to(fanCards.slice(0, -1), { y: "55vh", duration: 0.4, ease: "power2.in", stagger: 0.01 }, 0.42)
-      .to(drawn, { rotation: 0, scale: 1.06, duration: 0.18 }, 0.82);
-  } else {
-    fanCards.forEach((c, i) => (c.style.transform = `rotate(${fanAngle(i, fanCount)}deg)`));
-  }
-
-  /* ── ACT II: deal and flip the features ───────────────────── */
-  $$("[data-deal]").forEach((card) => {
-    const side = card.dataset.deal === "left" ? -1 : 1;
-    const inn = inner(card);
-    if (!hasGsap || reduce) return;
-    gsap.set(inn, { rotationY: 180, transformPerspective: 1600 });
-    const tl = gsap.timeline({
-      scrollTrigger: { trigger: card, start: "top 98%", end: "center 58%", scrub: 1 },
-    });
-    tl.fromTo(card,
-      { x: () => side * innerWidth * 0.45, y: 120, rotation: side * -24 },
-      { x: 0, y: 0, rotation: side * 2, ease: "power3.out", duration: 1 }, 0)
-      .to(inn, { rotationY: 0, ease: "power2.inOut", duration: 0.55 }, 0.42);
-  });
-
-  /* ── ACT III: the deal (experience) ───────────────────────── */
-  const spread = $(".exp__spread");
-  const jobCards = $$(".pcard--job");
-  if (hasGsap && !reduce) {
-    jobCards.forEach((c) => gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }));
-    // Measure from the untransformed <li>, so a mid-flight card never skews the math.
-    const dealFrom = (job) => {
-      const sr = spread.getBoundingClientRect(), jr = job.getBoundingClientRect();
-      const w = job.querySelector(".pcard").offsetWidth;
-      return { x: sr.left + sr.width / 2 - (jr.left + w / 2), y: Math.min(-180, sr.top - jr.top - 180) };
-    };
-    $$(".job").forEach((job) => {
-      const c = $(".pcard", job), pts = $(".job__points", job);
-      const sameRow = $$(".job").filter((j) => Math.abs(j.offsetTop - job.offsetTop) < 4);
-      const delay = sameRow.indexOf(job) * 0.16;
-      const tl = gsap.timeline({ paused: true, delay, defaults: { ease: "expo.out" } });
-      tl.fromTo(c,
-        { x: () => dealFrom(job).x, y: () => dealFrom(job).y, rotation: () => gsap.utils.random(-16, 16), opacity: 0 },
-        { x: 0, y: 0, rotation: () => gsap.utils.random(-2.2, 2.2), opacity: 1, duration: 1.1 }, 0)
-        .to(inner(c), { rotationY: 0, duration: 0.9, ease: "power3.inOut" }, 0.55)
-        .fromTo(pts, { opacity: 0, y: 14 }, { opacity: 1, y: 0, duration: 0.8 }, 0.85);
-      ScrollTrigger.create({
-        trigger: job, start: "top 82%",
-        onEnter: () => tl.invalidate().restart(true),
-        onLeaveBack: () => tl.pause(0),
-      });
-    });
-  }
-
-  /* ── ACT IV: the color change ─────────────────────────────── */
-  const helloCard = $("[data-hello-card]");
-  if (helloCard) {
-    const HELLO = [
-      { w: "Hello.", l: "English", r: "A", s: "heart" },
-      { w: "Hola.", l: "Español", r: "A", s: "spade" },
-      { w: "Bonjour.", l: "Français", r: "A", s: "diamond" },
-      { w: "Hej.", l: "Dansk", r: "A", s: "club" },
-    ];
-    const face = $(".pcard__face", helloCard);
-    const back = $("[data-hello-back]", helloCard);
-    const sheen = document.createElement("span");
-    sheen.className = "pcard__sheen";
-    back.appendChild(sheen);
-    let step = 0, backBlue = false;
-    const setFace = ({ w, l, r, s }) => {
-      $("[data-hello-word]", helloCard).textContent = w;
-      $("[data-hello-lang]", helloCard).textContent = l;
-      $$("[data-hello-rank]", helloCard).forEach((b) => (b.textContent = r));
-      $$("[data-hello-suit]", helloCard).forEach((u) => u.setAttribute("href", `#s-${s}`));
-      face.classList.toggle("pcard__face--red", SUITS[s]);
-    };
-    if (hasGsap && !reduce) {
-      gsap.set(inner(helloCard), { transformPerspective: 1300 });
-      const loop = gsap.timeline({ repeat: -1, paused: true, repeatDelay: 0 });
-      HELLO.forEach((_, i) => {
-        loop
-          .to(inner(helloCard), { rotationY: 180, duration: 0.85, ease: "power3.inOut" }, "+=1.7")
-          .fromTo(sheen, { xPercent: -120 }, { xPercent: 120, duration: 0.75, ease: "power2.inOut" }, ">-0.05")
-          .call(() => {
-            backBlue = !backBlue;
-            gsap.to(back, { "--back": backBlue ? BLUE : RED, duration: 0.45, ease: "power1.inOut" });
-          }, null, "<0.22")
-          .call(() => { step = (i + 1) % HELLO.length; setFace(HELLO[step]); }, null, ">-0.1")
-          .to(inner(helloCard), { rotationY: 360, duration: 0.85, ease: "power3.inOut" }, ">0.2")
-          .set(inner(helloCard), { rotationY: 0 });
-      });
-      ScrollTrigger.create({
-        trigger: helloCard, start: "top 85%", end: "bottom 10%",
-        onToggle: (st) => (st.isActive ? loop.play() : loop.pause()),
-      });
-    } else {
-      let i = 0;
-      setInterval(() => { i = (i + 1) % HELLO.length; setFace(HELLO[i]); }, 2600);
-    }
-  }
-
-  /* ── ACT V: the force ─────────────────────────────────────── */
+  /* ── The force ─────────────────────────────────────────────── */
   const force = $("[data-force]");
   const forceSub = $("[data-force-sub]");
   const FORCE_N = innerWidth < 560 ? 4 : 5;
   const forceFace = `
-    <div class="forceface__top">
-      <span class="forceface__name">Joshua Refstrup Alvear</span>
-      <span class="forceface__note">Résumé · December 2026</span>
-    </div>
+    <div class="forceface__top"><span class="forceface__name">Joshua Refstrup Alvear</span><span class="forceface__note">Résumé · December 2026</span></div>
     <svg class="heart" aria-hidden="true"><use href="#s-heart"/></svg>
     <a href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf" tabindex="-1"><svg aria-hidden="true"><use href="#i-down"/></svg>Download PDF</a>`;
   const forceCards = Array.from({ length: FORCE_N }, (_, i) => {
     const d = document.createElement("div");
     d.className = "force-card";
-    d.innerHTML = `<div class="force-card__lift">${cardHTML({ rank: "J", suit: "heart", back: "blue", bodyClass: "forceface", body: forceFace })}</div>
+    d.innerHTML = `<div class="force-card__lift"><div class="pcard" data-back="blue">${cardHTML({ rank: "J", suit: "heart", bodyClass: "forceface", body: forceFace })}</div></div>
       <button type="button" class="force-card__hit" aria-label="Pick card ${i + 1} of ${FORCE_N}"></button>`;
     force.appendChild(d);
     return d;
   });
-  const forceAngle = (i) => (FORCE_N === 1 ? 0 : -26 + (i * 52) / (FORCE_N - 1));
-  const forceX = (i) => (i - (FORCE_N - 1) / 2) * Math.min(innerWidth * 0.07, 70);
-  const setForceFan = (instant) => {
+  const forcePose = (i) => {
+    const mid = (FORCE_N - 1) / 2, spread = Math.min(innerWidth * 0.06, 64);
+    return { x: (i - mid) * spread, y: Math.abs(i - mid) * 14, rotation: -24 + (i * 48) / (FORCE_N - 1), scale: 1, autoAlpha: 1, filter: "blur(0px)" };
+  };
+  const setForceFan = (animate) => {
     forceCards.forEach((c, i) => {
-      const props = { rotation: forceAngle(i), x: forceX(i), y: Math.abs(i - (FORCE_N - 1) / 2) * 14, scale: 1, opacity: 1, filter: "blur(0px)" };
-      if (hasGsap) {
-        gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 });
-        instant || reduce ? gsap.set(c, props) : gsap.to(c, { ...props, duration: 1, ease: "expo.out", delay: i * 0.04 });
-      } else {
-        c.style.transform = `translateX(${props.x}px) translateY(${props.y}px) rotate(${props.rotation}deg)`;
-        inner(c).style.transform = "rotateY(180deg)";
-      }
+      gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 });
+      animate ? gsap.to(c, { ...forcePose(i), duration: 0.9, ease: "expo.out", delay: i * 0.04 }) : gsap.set(c, forcePose(i));
       c.classList.remove("is-picked", "is-gone");
       $(".force-card__hit", c).hidden = false;
       $("a", c).tabIndex = -1;
     });
   };
-  setForceFan(true);
-  let resetBtn = null;
   const pick = (chosen) => {
     forceCards.forEach((c) => ($(".force-card__hit", c).hidden = true));
     const others = forceCards.filter((c) => c !== chosen);
     const link = $("a", chosen);
     chosen.classList.add("is-picked");
     others.forEach((c) => c.classList.add("is-gone"));
-    if (hasGsap && !reduce) {
-      const tl = gsap.timeline();
-      tl.to(others, {
-        opacity: 0, scale: 0.55, y: "-=50", filter: "blur(12px)", rotation: "+=" + gsap.utils.random(-30, 30),
-        duration: 0.7, ease: "power2.in", stagger: { each: 0.06, from: "center" },
-      }, 0)
-        .to(chosen, { x: 0, y: -10, rotation: 0, scale: 1.22, duration: 0.9, ease: "expo.out" }, 0.25)
-        .to(inner(chosen), { rotationY: 0, duration: 0.9, ease: "power3.inOut" }, 0.55)
-        .call(() => link.focus({ preventScroll: true }), null, 1.45);
-    } else {
-      others.forEach((c) => (c.style.opacity = 0));
-      chosen.style.transform = "scale(1.2)";
-      inner(chosen).style.transform = "rotateY(0deg)";
-      link.focus({ preventScroll: true });
-    }
+    gsap.timeline()
+      .to(others, { autoAlpha: 0, scale: 0.55, y: "-=50", filter: "blur(12px)", rotation: () => "+=" + gsap.utils.random(-30, 30), duration: SHOW ? 0.7 : 0.01, ease: "power2.in", stagger: { each: 0.06, from: "center" } }, 0)
+      .to(chosen, { x: 0, y: -10, rotation: 0, scale: 1.25, duration: SHOW ? 0.9 : 0.01, ease: "expo.out" }, SHOW ? 0.25 : 0)
+      .to(inner(chosen), { rotationY: 0, duration: SHOW ? 0.9 : 0.01, ease: "power3.inOut" }, SHOW ? 0.55 : 0)
+      .call(() => link.focus({ preventScroll: true }));
     link.tabIndex = 0;
-    forceSub.innerHTML = `The Jack of Hearts. Joshua. Every card in that spread was this one; magicians call it a force. `;
-    resetBtn = document.createElement("button");
-    resetBtn.type = "button";
-    resetBtn.className = "btn btn--chip";
-    resetBtn.textContent = "Shuffle and try again";
-    resetBtn.style.marginTop = "10px";
-    resetBtn.addEventListener("click", () => {
-      forceSub.textContent = "Any card. Go on.";
-      setForceFan(false);
-    });
+    forceSub.textContent = "The Jack of Hearts. Joshua. Every card in that spread was this one; magicians call it a force. ";
+    const again = document.createElement("button");
+    again.type = "button";
+    again.className = "btn btn--chip force__again";
+    again.textContent = "Shuffle and try again";
+    again.addEventListener("click", () => { forceSub.textContent = "Pick a card. Any card."; setForceFan(true); });
     forceSub.appendChild(document.createElement("br"));
-    forceSub.appendChild(resetBtn);
+    forceSub.appendChild(again);
   };
   forceCards.forEach((c) => $(".force-card__hit", c).addEventListener("click", () => pick(c)));
-  if (hasGsap && !reduce) {
-    gsap.from(forceCards, {
-      rotation: 0, x: 0, y: 40, opacity: 0, duration: 1.2, ease: "expo.out", stagger: 0.05,
-      scrollTrigger: { trigger: force, start: "top 80%" },
-    });
-  }
+  if (typeof gsap !== "undefined") setForceFan(false);
 
-  /* ── Index rows: accordion ────────────────────────────────── */
-  $$(".row__head").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const row = btn.closest(".row");
-      const open = !row.classList.contains("is-open");
-      row.classList.toggle("is-open", open);
-      btn.setAttribute("aria-expanded", String(open));
-    });
-  });
-
-  /* ── Copy email ───────────────────────────────────────────── */
+  /* ── Copy email ────────────────────────────────────────────── */
   $$("[data-copy]").forEach((b) => b.addEventListener("click", async () => {
     const label = $("[data-copy-label]", b);
     try { await navigator.clipboard.writeText(b.dataset.copy); label.textContent = "Copied"; }
@@ -362,109 +140,18 @@
     setTimeout(() => (label.textContent = "Copy"), 1800);
   }));
 
-  /* ── Demo: BotHunterX pipeline ────────────────────────────── */
-  (function pipeline() {
-    const canvas = $("[data-pipe-canvas]");
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    const counts = { seen: 0, cleared: 0, flagged: 0 };
-    const out = Object.fromEntries(Object.keys(counts).map((k) => [k, $(`[data-count="${k}"]`)]));
-    let W = 0, H = 0, dpr = 1, running = false, last = 0, spawnT = 0;
-    const hosts = [], sparks = [];
-    let seed = 7;
-    const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-    const size = () => {
-      const r = canvas.getBoundingClientRect();
-      dpr = Math.min(devicePixelRatio || 1, 2);
-      W = r.width; H = r.height;
-      canvas.width = W * dpr; canvas.height = H * dpr;
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    };
-    const lane = (y) => Math.min(3, Math.floor((y / H) * 4));
-    const spawn = () => {
-      hosts.push({ x: 18 + rnd() * (W - 36), y: -6, vy: 72 + rnd() * 34, vx: 0, state: "new", suspect: rnd() < 0.34, a: 1, r: 4.2, t: 0 });
-      counts.seen++;
-    };
-    const step = (dt) => {
-      spawnT -= dt;
-      if (spawnT <= 0) { spawn(); spawnT = 0.22 + rnd() * 0.26; }
-      for (const h of hosts) {
-        h.t += dt;
-        const L = lane(h.y);
-        if (h.state === "new" && L >= 1) {
-          if (h.suspect) h.state = "suspect";
-          else { h.state = "cleared"; h.vx = (h.x < W / 2 ? -1 : 1) * (40 + rnd() * 30); counts.cleared++; }
-        }
-        if (h.state === "suspect" && L === 2) { h.vx = Math.sin(h.t * 18) * 30; h.vy = 46; }
-        if (h.state === "suspect" && L === 3) h.vx *= 0.9;
-        if (h.state === "suspect" && L === 3 && h.y > H * 0.86) {
-          h.state = "dead"; counts.flagged++;
-          for (let k = 0; k < 9; k++) {
-            const a = (k / 9) * Math.PI * 2;
-            sparks.push({ x: h.x, y: h.y, vx: Math.cos(a) * 70, vy: Math.sin(a) * 70, life: 0.5 });
-          }
-        }
-        if (h.state === "cleared") { h.a -= dt * 0.9; h.vy *= 0.985; }
-        h.x += h.vx * dt; h.y += h.vy * dt;
-      }
-      for (let i = hosts.length - 1; i >= 0; i--) if (hosts[i].state === "dead" || hosts[i].a <= 0 || hosts[i].y > H + 10) hosts.splice(i, 1);
-      for (const s of sparks) { s.x += s.vx * dt; s.y += s.vy * dt; s.vx *= 0.92; s.vy *= 0.92; s.life -= dt; }
-      for (let i = sparks.length - 1; i >= 0; i--) if (sparks[i].life <= 0) sparks.splice(i, 1);
-    };
-    const draw = () => {
-      ctx.clearRect(0, 0, W, H);
-      for (const h of hosts) {
-        ctx.globalAlpha = Math.max(0, h.a);
-        ctx.beginPath();
-        if (h.state === "suspect") {
-          ctx.fillStyle = RED;
-          ctx.arc(h.x, h.y, h.r + 0.6, 0, Math.PI * 2); ctx.fill();
-          if (lane(h.y) === 2) {
-            ctx.globalAlpha = 0.35; ctx.strokeStyle = RED; ctx.lineWidth = 1.2;
-            ctx.beginPath(); ctx.arc(h.x, h.y, 8 + (h.t * 20) % 10, 0, Math.PI * 2); ctx.stroke();
-          }
-        } else if (h.state === "cleared") {
-          ctx.strokeStyle = "#17171b"; ctx.lineWidth = 1.6;
-          ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.stroke();
-        } else {
-          ctx.fillStyle = "#17171b";
-          ctx.arc(h.x, h.y, h.r, 0, Math.PI * 2); ctx.fill();
-        }
-      }
-      ctx.fillStyle = RED;
-      for (const s of sparks) { ctx.globalAlpha = Math.max(0, s.life * 2); ctx.fillRect(s.x - 1.2, s.y - 1.2, 2.4, 2.4); }
-      ctx.globalAlpha = 1;
-      for (const k in counts) out[k].textContent = counts[k];
-    };
-    const loop = (t) => {
-      if (!running) return;
-      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
-      last = t;
-      step(dt); draw();
-      requestAnimationFrame(loop);
-    };
-    size();
-    addEventListener("resize", size);
-    if (reduce) { for (let i = 0; i < 260; i++) step(0.03); draw(); return; }
-    new IntersectionObserver(([e]) => {
-      if (e.isIntersecting && !running) { running = true; size(); last = performance.now(); requestAnimationFrame(loop); }
-      else if (!e.isIntersecting) running = false;
-    }, { threshold: 0.1 }).observe(canvas);
-  })();
-
-  /* ── Demo: AILO dot ring ──────────────────────────────────── */
+  /* ── Demo: AILO dot ring ───────────────────────────────────── */
   (function ring() {
     const svg = $("[data-ring]");
-    if (!svg) return;
     const qEl = $("[data-ring-q]"), aEl = $("[data-ring-answers]");
     const NS = "http://www.w3.org/2000/svg";
     const C = 150, R = 92, N = 10;
     const Q = [
-      ["Where does most of your data live today?", ["Spreadsheets", "A few apps", "One warehouse"]],
-      ["How do teams find the numbers they need?", ["Ask someone", "Shared reports", "Dashboards"]],
-      ["Is your data structured the same way everywhere?", ["Not really", "Mostly", "Yes"]],
-      ["Have you trained a predictive model?", ["Not yet", "Pilots", "In production"]],
-      ["Who owns data quality?", ["Nobody yet", "IT", "A data team"]],
+      ["Where does most of your data live today?", ["Spreadsheets", "A few apps", "One hub"]],
+      ["How much do you trust your data?", ["Not a lot", "Mostly", "Fully"]],
+      ["How do you get a number for a decision?", ["Ask around", "A report", "A dashboard"]],
+      ["What do you rely on to plan ahead?", ["Gut feeling", "Forecasts", "AI models"]],
+      ["Who owns your data?", ["Nobody yet", "One person", "A team"]],
     ];
     const track = document.createElementNS(NS, "circle");
     Object.entries({ cx: C, cy: C, r: R, fill: "none", stroke: "rgba(23,23,27,.18)", "stroke-width": 1.2, "stroke-dasharray": "2 5" })
@@ -473,53 +160,45 @@
     const rr = (a, b) => a + Math.random() * (b - a);
     const dots = Array.from({ length: N }, (_, i) => {
       const el = document.createElementNS(NS, "circle");
-      el.setAttribute("r", 9);
       el.setAttribute("fill", i % 3 === 0 ? RED : "#17171b");
       svg.appendChild(el);
       const ang = rr(0, Math.PI * 2), rad = rr(0, 62);
-      return { el, bx: C + Math.cos(ang) * rad, by: C + Math.sin(ang) * rad, dx: 0, dy: 0, px: 0, py: 0,
-        ph: rr(0, 6.28), sp: rr(0.4, 0.9), amp: rr(8, 16), mig: 0, r: 9,
-        rx: C + Math.cos(-Math.PI / 2 + (i / N) * Math.PI * 2) * R, ry: C + Math.sin(-Math.PI / 2 + (i / N) * Math.PI * 2) * R };
+      const a2 = -Math.PI / 2 + (i / N) * Math.PI * 2;
+      return { el, bx: C + Math.cos(ang) * rad, by: C + Math.sin(ang) * rad, px: 0, py: 0, ph: rr(0, 6.28), sp: rr(0.4, 0.9), amp: rr(8, 16), mig: 0, r: 9, rx: C + Math.cos(a2) * R, ry: C + Math.sin(a2) * R };
     });
     let mx = -999, my = -999, filled = 0, qi = 0;
-    const toSvg = (e) => {
+    svg.addEventListener("pointermove", (e) => {
       const r = svg.getBoundingClientRect();
       mx = ((e.clientX - r.left) / r.width) * 300; my = ((e.clientY - r.top) / r.height) * 300;
-    };
-    svg.addEventListener("pointermove", toSvg);
+    });
     svg.addEventListener("pointerleave", () => { mx = my = -999; });
-    // One write path: every behaviour feeds into this tick.
+    // One write path: drift, repulsion and migration all resolve here.
     const tick = (t) => {
       const s = t / 1000;
       for (const d of dots) {
-        const idleX = d.bx + Math.cos(s * d.sp + d.ph) * d.amp;
-        const idleY = d.by + Math.sin(s * d.sp * 1.3 + d.ph) * d.amp;
-        let x = idleX + (d.rx - idleX) * d.mig, y = idleY + (d.ry - idleY) * d.mig;
+        const ix = d.bx + Math.cos(s * d.sp + d.ph) * d.amp, iy = d.by + Math.sin(s * d.sp * 1.3 + d.ph) * d.amp;
+        let x = ix + (d.rx - ix) * d.mig, y = iy + (d.ry - iy) * d.mig;
         const dx = x - mx, dy = y - my, dist = Math.hypot(dx, dy), RAD = 70;
         if (dist < RAD && d.mig < 0.5) {
           const f = Math.pow(1 - dist / RAD, 2) * 46;
           d.px += ((dx / (dist || 1)) * f - d.px) * 0.18; d.py += ((dy / (dist || 1)) * f - d.py) * 0.18;
         } else { d.px *= 0.9; d.py *= 0.9; }
         x += d.px * (1 - d.mig); y += d.py * (1 - d.mig);
-        d.el.setAttribute("cx", x.toFixed(2)); d.el.setAttribute("cy", y.toFixed(2));
-        d.el.setAttribute("r", d.r.toFixed(2));
+        d.el.setAttribute("cx", x.toFixed(2)); d.el.setAttribute("cy", y.toFixed(2)); d.el.setAttribute("r", d.r.toFixed(2));
       }
       requestAnimationFrame(tick);
     };
     requestAnimationFrame(tick);
-    const migrate = (d, i) => {
-      if (hasGsap && !reduce) gsap.to(d, { mig: 1, r: 6.5, duration: 1.4, ease: "power2.inOut", delay: i * 0.1 });
-      else { d.mig = 1; d.r = 6.5; }
-    };
+    const migrate = (d, i) => SHOW ? gsap.to(d, { mig: 1, r: 6.5, duration: 1.4, ease: "power2.inOut", delay: i * 0.1 }) : ((d.mig = 1), (d.r = 6.5));
     const render = () => {
       aEl.innerHTML = "";
       if (filled >= N) {
-        qEl.textContent = "Ring complete. In the real survey, the ranked read-out appears here.";
+        qEl.textContent = "Ring complete. In the real survey, the reveal appears here.";
         const b = document.createElement("button");
         b.type = "button"; b.textContent = "Run it again";
         b.addEventListener("click", () => {
           filled = 0; qi = 0;
-          dots.forEach((d) => (hasGsap && !reduce ? gsap.to(d, { mig: 0, r: 9, duration: 1.1, ease: "power2.inOut" }) : (d.mig = 0, d.r = 9)));
+          dots.forEach((d) => (SHOW ? gsap.to(d, { mig: 0, r: 9, duration: 1.1, ease: "power2.inOut" }) : ((d.mig = 0), (d.r = 9))));
           render();
         });
         aEl.appendChild(b);
@@ -533,7 +212,6 @@
         b.addEventListener("click", () => {
           migrate(dots[filled], 0); migrate(dots[filled + 1], 1);
           filled += 2; qi++;
-          if (hasGsap && !reduce) gsap.fromTo(qEl, { opacity: 0, y: 6 }, { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" });
           render();
         });
         aEl.appendChild(b);
@@ -542,17 +220,14 @@
     render();
   })();
 
-  /* ── Demo: spell checker (trie + edit distance + bigrams) ─── */
+  /* ── Demo: spell checker (trie + edit distance + bigrams) ──── */
   (function spell() {
     const input = $("[data-spell-input]");
-    if (!input) return;
     const renderEl = $("[data-spell-render]"), list = $("[data-spell-cands]");
     let lex = null;
     const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
     function build(data) {
-      const root = { c: {}, w: null };
-      const freq = new Map(), bigram = new Map();
+      const root = { c: {}, w: null }, freq = new Map(), bigram = new Map();
       data.w.forEach((w, i) => {
         freq.set(w, data.f[i]);
         let n = root;
@@ -562,8 +237,7 @@
       data.b.forEach(([a, b, n]) => bigram.set(data.w[a] + " " + data.w[b], n));
       return { root, freq, bigram };
     }
-
-    // Trie traversal with an optimal-string-alignment DP row (edit distance ≤ 2, transpositions count once)
+    // Trie walk carrying an optimal-string-alignment row: edit distance ≤ 2, transpositions cost 1.
     function candidates(word, max = 2) {
       const out = [];
       const first = Array.from({ length: word.length + 1 }, (_, i) => i);
@@ -580,37 +254,27 @@
       for (const k in lex.root.c) walk(lex.root.c[k], k, null, first, null);
       return out;
     }
-
-    function rank(word, prev) {
-      return candidates(word).map(([w, d]) => {
-        const f = Math.log(1 + (lex.freq.get(w) || 0));
-        const b = prev ? Math.log(1 + (lex.bigram.get(prev + " " + w) || 0)) : 0;
-        return { w, d, score: f + 2.4 * b - 2.6 * d };
-      }).sort((a, b) => b.score - a.score).slice(0, 4);
-    }
-
+    const rank = (word, prev) => candidates(word).map(([w, d]) => {
+      const f = Math.log(1 + (lex.freq.get(w) || 0));
+      const b = prev ? Math.log(1 + (lex.bigram.get(prev + " " + w) || 0)) : 0;
+      return { w, d, score: f + 2.4 * b - 2.6 * d };
+    }).sort((a, b) => b.score - a.score).slice(0, 4);
     function update() {
       if (!lex) return;
       const words = input.value.toLowerCase().match(/[a-z']+/g) || [];
-      let focus = -1, best = null;
+      let best = null;
       const shown = words.map((w, i) => {
         const clean = w.replace(/'/g, "");
         if (lex.freq.has(clean) || clean.length < 2) return esc(w);
         const prev = i > 0 ? words[i - 1] : null;
         const r = rank(clean, prev);
-        focus = i; best = { word: w, prev, r };
+        best = { word: w, prev, r };
         return r.length ? `<span class="fix">${esc(r[0].w)}</span>` : `<span class="bad">${esc(w)}</span>`;
       });
       renderEl.innerHTML = shown.join(" ") || "&nbsp;";
       list.innerHTML = "";
-      if (!best) {
-        list.innerHTML = `<li class="spell__empty">Every word checks out. Try misspelling one.</li>`;
-        return;
-      }
-      if (!best.r.length) {
-        list.innerHTML = `<li class="spell__empty">No candidates within two edits of “${esc(best.word)}” in this vocabulary.</li>`;
-        return;
-      }
+      if (!best) { list.innerHTML = `<li class="spell__empty">Every word checks out. Try misspelling one.</li>`; return; }
+      if (!best.r.length) { list.innerHTML = `<li class="spell__empty">No candidates within two edits of “${esc(best.word)}” in this vocabulary.</li>`; return; }
       const top = best.r[0].score, low = Math.min(...best.r.map((c) => c.score));
       best.r.forEach((c) => {
         const pct = top === low ? 1 : 0.18 + 0.82 * ((c.score - low) / (top - low));
@@ -618,23 +282,571 @@
         li.innerHTML = `<span>${esc(c.w)} <small style="color:var(--ink-dim)">· ${c.d} edit${c.d > 1 ? "s" : ""}</small></span><span class="spell__bar"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>`;
         list.appendChild(li);
       });
-      const ctxNote = document.createElement("li");
-      ctxNote.className = "spell__empty";
-      ctxNote.textContent = best.prev ? `Ranked for “${best.word}” after “${best.prev}”.` : `Ranked for “${best.word}”.`;
-      list.appendChild(ctxNote);
+      const note = document.createElement("li");
+      note.className = "spell__empty";
+      note.textContent = best.prev ? `Ranked for “${best.word}” after “${best.prev}”.` : `Ranked for “${best.word}”.`;
+      list.appendChild(note);
     }
-
     renderEl.textContent = "Loading the vocabulary…";
-    fetch("assets/lexicon.json")
-      .then((r) => r.json())
+    fetch("assets/lexicon.json").then((r) => r.json())
       .then((d) => { lex = build(d); update(); })
       .catch(() => { renderEl.textContent = "The vocabulary didn’t load. Serve this folder over HTTP to try the demo."; });
     input.addEventListener("input", update);
   })();
 
-  /* ── Late layout: refresh once fonts settle ───────────────── */
-  if (hasGsap) {
-    document.fonts && document.fonts.ready.then(() => ScrollTrigger.refresh());
-    addEventListener("load", () => ScrollTrigger.refresh());
+  if (!SHOW) {
+    const ml = $("[data-mode-link]");
+    ml.textContent = "Watch the show";
+    ml.href = "?show" + location.hash;
+    $(".skip").remove();
+    return;
+  } // ─────────── Read mode ends here. Everything below is the show. ───────────
+
+  const stage = $("[data-stage]");
+  const deckEl = $("[data-deck]");
+  const hud = $("[data-hud]");
+  const hudAct = $("[data-hud-act]"), hudCount = $("[data-hud-count]");
+  const cue = $("[data-cue-text]");
+  const modeLink = $("[data-mode-link]");
+
+  // The act cards
+  const actCards = ACTS.map((a, i) => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "actcard";
+    b.setAttribute("aria-label", `Act ${a.roman}, ${a.name}: ${a.proj}`);
+    b.innerHTML = `<div class="actcard__lift"><div class="pcard" data-back="${i % 2 ? "blue" : "red"}">${cardHTML({
+      rank: a.rank, suit: a.suit, bodyClass: "titleface",
+      body: `<span class="titleface__act">Act ${a.roman}</span><svg aria-hidden="true"><use href="#s-${a.suit}"/></svg><span class="titleface__name">${a.name}</span><span class="titleface__proj">${a.proj}</span>`,
+    })}</div></div>`;
+    b.addEventListener("mouseenter", () => { if (idx === 0) { cue.textContent = `Act ${a.roman} · ${a.name}`; cue.parentElement.classList.add("is-hot"); } });
+    b.addEventListener("mouseleave", () => { cue.textContent = "Pick a card, or scroll and I’ll choose"; cue.parentElement.classList.remove("is-hot"); });
+    b.addEventListener("click", () => {
+      const title = stops.findIndex((s) => s.label === a.id);
+      if (idx === title) go(idx + 1); else go(title);
+    });
+    deckEl.appendChild(b);
+    return b;
+  });
+
+  let master = null, stops = [], idx = 0, playing = null, actStarts = [];
+
+  /* ── Geometry ──────────────────────────────────────────────── */
+  function geom() {
+    const W = innerWidth, H = innerHeight, mobile = W < 760;
+    const aw = actCards[0].offsetWidth, ah = aw * 1.4;
+    const arc = (i, n, { cx, cy, R, spread, s }) => {
+      const th = (-spread / 2 + (i * spread) / (n - 1)) * (Math.PI / 180);
+      return { x: cx + R * Math.sin(th), y: cy + R - R * Math.cos(th), rotation: (th * 180) / Math.PI, scale: s };
+    };
+    const fan = (i) => arc(i, ACTS.length, { cx: mobile ? 0 : W * 0.17, cy: H / 2 - ah * 0.52 - (mobile ? 64 : 0), R: ah * 1.6, spread: mobile ? 54 : 62, s: 1 });
+    const ds = mobile ? 0.24 : 0.3;
+    const dock = (i) => arc(i, ACTS.length, { cx: W / 2 - (mobile ? 50 : 100), cy: H / 2 - ah * ds * 0.5 - (mobile ? 16 : 26), R: ah * ds * 1.7, spread: 44, s: ds });
+    const ts = Math.min(300, W * 0.62, (H - 210) / 1.4) / aw;
+    const title = { x: 0, y: -H * 0.02, rotation: 0, scale: ts };
+    return { W, H, mobile, aw, ah, fan, dock, title };
   }
+  const tableSize = (t) => ({ w: t.clientWidth, h: t.clientHeight });
+
+  /* ── Build the routine ─────────────────────────────────────── */
+  function build() {
+    const G = geom();
+    const tl = gsap.timeline({ paused: true, defaults: { ease: "power3.inOut" }, onUpdate: syncLive });
+    stops = [{ label: "prologue", act: -1, beat: 0, n: 1 }];
+    actStarts = [];
+    tl.addLabel("prologue", 0);
+
+    // Resting state at time zero
+    actCards.forEach((c, i) => {
+      gsap.set(c, { ...G.fan(i), autoAlpha: 1, zIndex: i + 1, xPercent: 0, yPercent: 0 });
+      gsap.set(inner(c), { rotationY: 180, transformPerspective: 1400 });
+    });
+    ACTS.forEach((a) => gsap.set(sceneOf(a), { autoAlpha: 0, scale: 1 }));
+
+    ACTS.forEach((a, k) => {
+      const card = actCards[k], scene = sceneOf(a), table = tableOf(a);
+      const t0 = tl.duration();
+      actStarts.push(t0);
+
+      // Clear the previous act
+      if (k === 0) {
+        tl.to(".ch", { autoAlpha: 0, filter: "blur(12px)", yPercent: -40, scale: 1.12, duration: 0.6, ease: "power2.in", stagger: { each: 0.008, from: "random" } }, t0)
+          .to(["[data-pro-foot]", "[data-cue]"], { autoAlpha: 0, y: -16, duration: 0.45, ease: "power2.in" }, t0);
+        actCards.forEach((c, i) => { if (i !== k) tl.to(c, { ...G.dock(i), duration: 1, ease: "power3.inOut" }, t0 + 0.1 + i * 0.03); });
+      } else {
+        const prevScene = sceneOf(ACTS[k - 1]), prevCard = actCards[k - 1];
+        tl.to(prevScene, { autoAlpha: 0, scale: 0.96, duration: 0.5, ease: "power2.in" }, t0)
+          .set(prevCard, { ...G.dock(k - 1), zIndex: k }, t0 + 0.5)
+          .set(inner(prevCard), { rotationY: 0 }, t0 + 0.5)
+          .to(prevCard, { autoAlpha: 1, duration: 0.45, ease: "power1.out" }, t0 + 0.5);
+      }
+
+      // Draw the act card: to the centre, turned over
+      tl.set(card, { zIndex: 40 }, t0)
+        .to(card, { ...G.title, duration: 1.15 }, t0 + 0.2)
+        .to(inner(card), { rotationY: 0, duration: 0.9 }, t0 + 0.55);
+      tl.addLabel(a.id);
+      stops.push({ label: a.id, act: k, beat: -1 });
+
+      // It keeps coming, past you, into the act
+      const t1 = tl.duration();
+      tl.to(card, { scale: G.title.scale * 7, rotation: 8, autoAlpha: 0, duration: 0.9, ease: "power2.in" }, t1)
+        .fromTo(scene, { autoAlpha: 0, scale: 1.06 }, { autoAlpha: 1, scale: 1, duration: 0.7, ease: "power2.out", immediateRender: false }, t1 + 0.45);
+
+      // Beats
+      const beatEls = $$(".beat", scene).filter((b) => !b.classList.contains("beat--m") || G.mobile);
+      if (beatEls.length) { gsap.set(beatEls, { autoAlpha: 0, y: 0 }); gsap.set(beatEls[0], { autoAlpha: 1 }); }
+      const beat = (i, fn) => {
+        const pos = i === 0 ? t1 + 0.4 : tl.duration();
+        if (i > 0 && beatEls[i]) {
+          tl.to(beatEls[i - 1], { autoAlpha: 0, y: -10, duration: 0.3, ease: "power1.in" }, pos)
+            .fromTo(beatEls[i], { autoAlpha: 0, y: 14 }, { autoAlpha: 1, y: 0, duration: 0.5, ease: "power2.out", immediateRender: false }, pos + 0.25);
+        }
+        if (fn) fn(pos);
+        const label = `${a.id}-${i}`;
+        tl.addLabel(label, tl.duration());
+        stops.push({ label, act: k, beat: i, n: Math.max(1, beatEls.length) });
+      };
+      ROUTINES[a.scene](tl, beat, { G, table, scene, T: tableSize(table) });
+    });
+    return tl;
+  }
+
+  /* ── The tricks ────────────────────────────────────────────── */
+  const ROUTINES = {
+    /* Act I: Oil and Water — BotHunterX */
+    oil(tl, beat, { table, T, G }) {
+      table.innerHTML = "";
+      const n = 8, r = rng(11);
+      const cw = Math.min(T.h * 0.3, T.w / 5.2, 128);
+      table.style.setProperty("--cw", cw + "px");
+      const hosts = Array.from({ length: n }, (_, i) => {
+        const bad = i % 2 === 1;
+        const suit = bad ? (i % 4 === 1 ? "heart" : "diamond") : (i % 4 === 0 ? "spade" : "club");
+        const ip = `10.0.${4 + i}.${(i * 37) % 200 + 12}`;
+        const c = makeCard({
+          rank: String(i + 2), suit, back: "blue", bodyClass: "hostface",
+          body: `<svg class="suit" aria-hidden="true"><use href="#s-${suit}"/></svg><span class="mono">${ip}</span><small>:11434</small>`,
+          extra: `<span class="stamp stamp--${bad ? "bad" : "ok"}"><svg><use href="#i-${bad ? "cross" : "check"}"/></svg></span>`,
+        });
+        c.dataset.bad = bad ? "1" : "";
+        table.appendChild(c);
+        return c;
+      });
+      const good = hosts.filter((c) => !c.dataset.bad), bad = hosts.filter((c) => c.dataset.bad);
+      const gap = Math.min(cw * 1.1, (T.w - cw) / (n - 1));
+      hosts.forEach((c, i) => {
+        gsap.set(c, { x: i * 0.8 - 3, y: -i * 0.8, rotation: r() * 6 - 3, autoAlpha: 1, scale: 1, filter: "blur(0px)" });
+        gsap.set(inner(c), { rotationY: 180, transformPerspective: 1100 });
+      });
+      gsap.set($$(".stamp", table), { autoAlpha: 0, scale: 0.4 });
+      const sideX = Math.min(T.w * 0.26, cw * 1.9);
+
+      beat(0);
+      beat(1, (p) => {
+        tl.to(hosts, { x: (i) => (i - (n - 1) / 2) * gap, y: 0, rotation: 0, duration: 0.9, stagger: 0.05 }, p)
+          .to(hosts.map(inner), { rotationY: 0, duration: 0.7, stagger: 0.07 }, p + 0.35);
+      });
+      beat(2, (p) => {
+        tl.to($$(".stamp", table), { autoAlpha: 1, scale: 1, duration: 0.35, stagger: 0.06, ease: "back.out(2)" }, p)
+          .to(good, { x: -sideX, y: (i) => (i - (good.length - 1) / 2) * cw * 0.42, rotation: (i) => i * 2 - 3, duration: 1, stagger: 0.05 }, p + 0.6)
+          .to(bad, { x: sideX, y: (i) => (i - (bad.length - 1) / 2) * cw * 0.42, rotation: (i) => 3 - i * 2, duration: 1, stagger: 0.05 }, p + 0.6);
+      });
+      beat(3, (p) => {
+        tl.to(bad, { x: sideX * 0.8, scale: 1.08, duration: 0.5 }, p)
+          .to(bad, { rotation: "+=7", duration: 0.09, repeat: 7, yoyo: true, ease: "sine.inOut", stagger: 0.05 }, p + 0.5);
+      });
+      beat(4, (p) => {
+        tl.to(bad, { autoAlpha: 0, scale: 0.4, y: "-=40", filter: "blur(10px)", rotation: "+=25", duration: 0.7, ease: "power2.in", stagger: 0.08 }, p)
+          .to(good, { x: (i) => (i - 1.5) * cw * 0.16, y: (i) => -i * 2, rotation: (i) => i * 1.5 - 2, duration: 0.9 }, p + 0.55);
+      });
+    },
+
+    /* Act II: Triumph — the AILO Data Maturity Assessment */
+    triumph(tl, beat, { table, T, scene, G }) {
+      table.innerHTML = "";
+      const r = rng(5);
+      const TRI = [
+        { w: "Industry", s: "Profile", rank: "K", suit: "club" },
+        { w: "Size", s: "Profile", rank: "Q", suit: "club" },
+        { w: "Connect", s: "Rung 1", rank: "A", suit: "heart", score: 3 },
+        { w: "Structure", s: "Rung 2", rank: "2", suit: "heart", score: 2 },
+        { w: "Surface", s: "Rung 3", rank: "3", suit: "heart", score: 2, stop: true },
+        { w: "Predict", s: "Rung 4", rank: "4", suit: "heart" },
+        { w: "Deploy", s: "Rung 5", rank: "5", suit: "heart" },
+        { w: "Team", s: "Follow-up", rank: "J", suit: "spade" },
+        { w: "Ownership", s: "Follow-up", rank: "10", suit: "spade" },
+        { w: "History", s: "Follow-up", rank: "9", suit: "spade" },
+      ];
+      const cw = Math.min(T.w / 5.9, (T.h * 0.42) / 1.4, 150);
+      table.style.setProperty("--cw", cw + "px");
+      const cards = TRI.map((d, i) => {
+        const c = makeCard({
+          rank: d.rank, suit: d.suit, back: "red", bodyClass: "wordface",
+          body: `<svg class="suit" aria-hidden="true"><use href="#s-${d.suit}"/></svg><span class="wordface__w">${d.w}</span><span class="wordface__s">${d.s}</span>`,
+          extra: (d.score ? `<span class="score">${d.score}</span>` : "") + (d.stop ? `<span class="stopmark">STOP</span>` : ""),
+        });
+        table.appendChild(c);
+        return c;
+      });
+      const [industry, size, connect, structure, surface, predict, deploy, team, own, history] = cards;
+      const ladder = [connect, structure, surface, predict, deploy];
+      const aside = [industry, size, team, own, history];
+      const span = T.w - cw - 8;
+      const ribbon = (i) => ({ x: -span / 2 + (i * span) / 9, y: Math.pow(i - 4.5, 2) * cw * 0.012 - cw * 0.1, rotation: (i - 4.5) * 1.4, scale: 1, autoAlpha: 1 });
+      const step = cw * 1.12, ladderY = -T.h * 0.08;
+      cards.forEach((c, i) => { gsap.set(c, { ...ribbon(i), zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1100 }); });
+      gsap.set($$(".score, .stopmark", table), { autoAlpha: 0, scale: 0.6 });
+      const demo = $('[data-demo="ring"]', scene);
+      gsap.set(demo, { autoAlpha: 0, y: G.H * 0.4, rotation: -8 });
+      gsap.set(inner($(".pcard", demo)), { rotationY: 180, transformPerspective: 1400 });
+      const mess = cards.map(() => ({ x: (r() - 0.5) * T.w * 0.58, y: (r() - 0.5) * T.h * 0.36, rotation: r() * 70 - 35 + (r() < 0.3 ? 180 : 0), flip: r() < 0.5 ? 180 : 0 }));
+
+      beat(0);
+      beat(1, (p) => { // shuffled face up into face down
+        tl.to(cards, { x: (i) => mess[i].x, y: (i) => mess[i].y, rotation: (i) => mess[i].rotation, duration: 1.1, stagger: { each: 0.035, from: "random" } }, p)
+          .to(cards.map(inner), { rotationY: (i) => mess[i].flip, duration: 0.8, stagger: 0.04 }, p + 0.2);
+      });
+      beat(2, (p) => { // squared, still mixed
+        tl.to(cards, { x: () => r() * 8 - 4, y: (i) => -i * 1.2, rotation: (i) => (mess[i].rotation > 90 ? 180 : 0) + (r() * 10 - 5), duration: 0.9, stagger: 0.03 }, p);
+      });
+      beat(3, (p) => { // the ladder
+        tl.to(ladder, { x: (i) => (i - 2) * step, y: ladderY, rotation: 0, duration: 1, stagger: 0.08 }, p)
+          .to(ladder.map(inner), { rotationY: 0, duration: 0.7, stagger: 0.08 }, p + 0.3)
+          .to(aside, { x: (i) => (i - 2) * cw * 0.34, y: T.h * 0.31, rotation: (i) => i * 3 - 6, scale: 0.72, duration: 1, stagger: 0.04 }, p + 0.1)
+          .to(aside.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2);
+      });
+      beat(4, (p) => { // scores and the stop
+        tl.to([$(".score", connect), $(".score", structure), $(".score", surface)], { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.25, ease: "back.out(2)" }, p)
+          .to($(".stopmark", surface), { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)" }, p + 0.85)
+          .to([predict, deploy].map(inner), { rotationY: 180, duration: 0.7, stagger: 0.1 }, p + 1.1)
+          .to([predict, deploy], { y: ladderY + cw * 0.4, autoAlpha: 0.32, duration: 0.7, stagger: 0.1 }, p + 1.1);
+      });
+      beat(5, (p) => { // the stable sort
+        const slot = (s) => (s - 2) * step;
+        tl.to(structure, { x: slot(0), duration: 0.9 }, p)
+          .to(surface, { x: slot(1), duration: 0.9 }, p + 0.05)
+          .to(connect, { x: slot(2), duration: 1.1 }, p + 0.1)
+          .to(connect, { y: ladderY - cw * 0.75, duration: 0.55, ease: "sine.out" }, p + 0.1)
+          .to(connect, { y: ladderY, duration: 0.55, ease: "sine.in" }, p + 0.65)
+          .to($(".stopmark", surface), { autoAlpha: 0, duration: 0.3 }, p);
+      });
+      beat(6, (p) => { // Triumph
+        tl.to($$(".score", table), { autoAlpha: 0, duration: 0.3 }, p)
+          .to(cards, { x: 0, y: (i) => -i * 1.2, rotation: () => r() * 6 - 3, scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.02 }, p)
+          .to(cards.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.1)
+          .to(cards, { ...{ x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation }, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.05)
+          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 1.7);
+      });
+      beat(7, (p) => { // why it had to be that card
+        tl.to(structure, { y: -T.h * 0.14, scale: G.mobile ? 1.6 : 1.55, rotation: 0, zIndex: 30, duration: 0.9 }, p)
+          .to(cards.filter((c) => c !== structure), { autoAlpha: 0.28, y: "+=12", duration: 0.7 }, p);
+      });
+      beat(8, (p) => { // the visible half
+        tl.to(cards, { y: T.h * 0.9, autoAlpha: 0, rotation: () => r() * 30 - 15, duration: 0.8, stagger: 0.03, ease: "power2.in" }, p)
+          .to(demo, { autoAlpha: 1, y: 0, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.5)
+          .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.75);
+      });
+    },
+
+    /* Act III: The Spelling Trick — context-aware spell checker */
+    spell(tl, beat, { table, T, scene, G }) {
+      table.innerHTML = "";
+      const cw = Math.min(T.w / 6.2, T.h * 0.22, 112);
+      const cwB = Math.min(T.w / 2.9, (T.h * 0.56) / 1.4, 210);
+      table.style.setProperty("--cw", cw + "px");
+      const letter = (ch, fresh) => {
+        const c = makeCard({ rank: ch.toUpperCase(), suit: fresh ? "diamond" : "spade", back: "blue", bodyClass: "letterface" + (fresh ? " letterface--new" : ""), body: `<span>${ch}</span>` });
+        table.appendChild(c);
+        return c;
+      };
+      const W_ = letter("w"), O_ = letter("o"), M_ = letter("m"), N_ = letter("n"),
+        A_ = letter("a", true), NA = letter("n"), E_ = letter("e", true), NE = letter("n");
+      const word = (w, note) => {
+        const c = makeCard({ rank: "J", suit: "diamond", back: "blue", bodyClass: "bigword", body: `<span>${w}</span><small>${note}</small>` });
+        c.style.setProperty("--cw", cwB + "px");
+        table.appendChild(c);
+        return c;
+      };
+      const woman = word("woman", "after “not a”"), women = word("women", "plural");
+      const u = cw * 1.18, v = cw * 0.92;
+      const at = { W: [-2 * u, 0], O: [-u, 0], M: [0, 0], A: [u, -v], NA: [2 * u, -v], E: [u, v], NE: [2 * u, v] };
+      const NS = "http://www.w3.org/2000/svg";
+      const lines = document.createElementNS(NS, "svg");
+      lines.setAttribute("class", "trie-lines");
+      const cx = T.w / 2, cy = T.h / 2;
+      [["W", "O"], ["O", "M"], ["M", "A"], ["A", "NA"], ["M", "E"], ["E", "NE"]].forEach(([a, b]) => {
+        const l = document.createElementNS(NS, "line");
+        l.setAttribute("x1", cx + at[a][0]); l.setAttribute("y1", cy + at[a][1]);
+        l.setAttribute("x2", cx + at[b][0]); l.setAttribute("y2", cy + at[b][1]);
+        l.setAttribute("pathLength", "1");
+        lines.appendChild(l);
+      });
+      table.prepend(lines);
+      const ctx = document.createElement("p");
+      ctx.className = "ctxline";
+      ctx.innerHTML = "not a <em>&nbsp;</em> who";
+      table.appendChild(ctx);
+
+      const typo = [W_, O_, M_, N_];
+      typo.forEach((c, i) => { gsap.set(c, { x: (i - 1.5) * cw * 1.15, y: 0, rotation: 0, autoAlpha: 1, scale: 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1000 }); });
+      [A_, NA, E_, NE].forEach((c) => { gsap.set(c, { x: 0, y: 0, autoAlpha: 0, scale: 0.8 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1000 }); });
+      [woman, women].forEach((c, i) => { gsap.set(c, { x: (i ? 1 : -1) * cwB * 0.6, y: cwB * 0.12, autoAlpha: 0, scale: 0.9, rotation: i ? 4 : -4 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 }); });
+      gsap.set($$("line", lines), { strokeDashoffset: 1 });
+      gsap.set(ctx, { autoAlpha: 0, y: 10 });
+      const demo = $('[data-demo="spell"]', scene);
+      gsap.set(demo, { autoAlpha: 0, y: G.H * 0.4, rotation: 8 });
+      gsap.set(inner($(".pcard", demo)), { rotationY: 180, transformPerspective: 1400 });
+
+      beat(0);
+      beat(1, (p) => {
+        const put = (c, key) => ({ x: at[key][0], y: at[key][1] });
+        tl.to(N_, { y: v * 1.9, autoAlpha: 0, rotation: 20, duration: 0.7, ease: "power2.in" }, p)
+          .to([W_, O_, M_], { x: (i) => at["WOM"[i]][0], y: 0, duration: 0.8, stagger: 0.05 }, p + 0.2)
+          .to($$("line", lines), { strokeDashoffset: 0, duration: 0.5, stagger: 0.12, ease: "power1.inOut" }, p + 0.7);
+        [[A_, "A"], [NA, "NA"], [E_, "E"], [NE, "NE"]].forEach(([c, k], j) => {
+          tl.to(c, { ...put(c, k), autoAlpha: 1, scale: 1, duration: 0.7, ease: "expo.out" }, p + 0.9 + j * 0.16)
+            .to(inner(c), { rotationY: 0, duration: 0.6 }, p + 1 + j * 0.16);
+        });
+      });
+      beat(2, (p) => {
+        const letters = [W_, O_, M_, A_, NA, E_, NE];
+        tl.to($$("line", lines), { strokeDashoffset: 1, duration: 0.4 }, p)
+          .to([W_, O_, M_, A_, NA], { x: -cwB * 0.6, y: cwB * 0.12, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
+          .to([E_, NE], { x: cwB * 0.6, y: cwB * 0.12, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
+          .to([woman, women], { autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.1 }, p + 0.5)
+          .to(ctx, { autoAlpha: 1, y: 0, duration: 0.5 }, p + 0.9)
+          .to(inner(woman), { rotationY: 0, duration: 0.85 }, p + 1.3)
+          .to(woman, { y: -cwB * 0.04, rotation: -2, scale: 1.04, duration: 0.85 }, p + 1.3)
+          .to(women, { autoAlpha: 0.35, y: cwB * 0.2, duration: 0.6 }, p + 1.5);
+        void letters;
+      });
+      beat(3, (p) => {
+        tl.to([woman, women, ctx], { y: T.h * 0.9, autoAlpha: 0, duration: 0.8, stagger: 0.05, ease: "power2.in" }, p)
+          .to(demo, { autoAlpha: 1, y: 0, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.45)
+          .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.7);
+      });
+    },
+
+    /* Act IV: Ribbon spread and turnover — everything else */
+    ribbon(tl, beat, { table, T, G }) {
+      const cards = $$(".t", table);
+      const g = 18;
+      const cols = G.mobile ? 2 : 4, rows = 2;
+      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 240);
+      table.style.setProperty("--cw", cw + "px");
+      const span = Math.min(T.w - cw, cw * 6);
+      const slot = (k, count) => {
+        const c = k % cols, r = Math.floor(k / cols);
+        const inRow = Math.min(cols, count - r * cols);
+        const rowsUsed = Math.ceil(count / cols);
+        return { x: (c - (inRow - 1) / 2) * (cw + g), y: (r - (rowsUsed - 1) / 2) * (cw * 1.4 + g), rotation: 0, scale: 1, autoAlpha: 1 };
+      };
+      cards.forEach((c, i) => { gsap.set(c, { x: -span / 2 + (i * span) / (cards.length - 1), y: 0, rotation: 0, scale: 1, autoAlpha: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
+
+      beat(0);
+      beat(1, (p) => {
+        tl.to(cards.map(inner), { rotationY: 0, duration: 0.55, stagger: 0.07, ease: "power2.inOut" }, p)
+          .to(cards, { y: -cw * 0.08, duration: 0.3, stagger: 0.07, yoyo: true, repeat: 1, ease: "sine.inOut" }, p);
+      });
+      if (!G.mobile) {
+        beat(2, (p) => { tl.to(cards, { x: (i) => slot(i, 7).x, y: (i) => slot(i, 7).y, duration: 1, stagger: 0.05 }, p); });
+      } else {
+        const a = cards.slice(0, 4), b = cards.slice(4);
+        beat(2, (p) => {
+          tl.to(a, { x: (i) => slot(i, 4).x, y: (i) => slot(i, 4).y, duration: 1, stagger: 0.05 }, p)
+            .to(b, { x: T.w * 1.25, y: 0, rotation: 6, duration: 0.8, stagger: 0.03 }, p);
+        });
+        beat(3, (p) => {
+          tl.to(a, { x: -T.w * 1.1, rotation: -8, duration: 0.8, stagger: 0.04, ease: "power2.in" }, p)
+            .to(b, { x: (i) => slot(i, 3).x, y: (i) => slot(i, 3).y, rotation: 0, duration: 1, stagger: 0.06 }, p + 0.3);
+        });
+      }
+    },
+
+    /* Act V: The Deal — experience */
+    deal(tl, beat, { table, T, G }) {
+      const cards = $$(".t", table);
+      const g = 18, cols = G.mobile ? 2 : 4, rows = G.mobile ? 2 : 1;
+      const cw = Math.min((T.w - (cols - 1) * g) / cols, (T.h - (rows - 1) * g) / rows / 1.4, 250);
+      table.style.setProperty("--cw", cw + "px");
+      const r = rng(3);
+      cards.forEach((c, i) => { gsap.set(c, { x: 0, y: -T.h * 0.05 - i, rotation: r() * 8 - 4, autoAlpha: 1, scale: 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
+      beat(0, (p) => {
+        cards.forEach((c, i) => {
+          const col = i % cols, row = Math.floor(i / cols);
+          tl.to(c, { x: (col - (cols - 1) / 2) * (cw + g), y: (row - (rows - 1) / 2) * (cw * 1.4 + g), rotation: r() * 3 - 1.5, duration: 0.9, ease: "expo.out" }, p + 0.55 + i * 0.16)
+            .to(inner(c), { rotationY: 0, duration: 0.75 }, p + 0.85 + i * 0.16);
+        });
+      });
+    },
+
+    /* Act VI: Color Change — about */
+    color(tl, beat) {
+      const card = $("[data-hello-card]"), inn = inner(card);
+      const back = $("[data-hello-back]"), sheen = $(".pcard__sheen", back);
+      const layers = $$(".hlayer", card);
+      gsap.set(inn, { rotationY: 0, transformPerspective: 1300 });
+      gsap.set(back, { "--back": RED });
+      gsap.set(layers, { autoAlpha: 0 }); gsap.set(layers[0], { autoAlpha: 1 });
+      gsap.set(sheen, { xPercent: -120 });
+      beat(0);
+      for (let i = 1; i < 4; i++) {
+        beat(i, (p) => {
+          tl.to(inn, { rotationY: 360 * (i - 1) + 180, duration: 0.6, ease: "power2.in" }, p)
+            .fromTo(sheen, { xPercent: -120 }, { xPercent: 120, duration: 0.6, ease: "power2.inOut", immediateRender: false }, p + 0.45)
+            .to(back, { "--back": i % 2 ? BLUE : RED, duration: 0.35, ease: "none" }, p + 0.62)
+            .set(layers[i - 1], { autoAlpha: 0 }, p + 0.9)
+            .set(layers[i], { autoAlpha: 1 }, p + 0.9)
+            .to(inn, { rotationY: 360 * i, duration: 0.7, ease: "power2.out" }, p + 1.05);
+        });
+      }
+    },
+
+    /* Act VII: The Force — contact */
+    force(tl, beat) {
+      forceCards.forEach((c) => gsap.set(c, { x: 0, y: 0, rotation: 0, autoAlpha: 1, scale: 1 }));
+      beat(0, (p) => { tl.to(forceCards, { x: (i) => forcePose(i).x, y: (i) => forcePose(i).y, rotation: (i) => forcePose(i).rotation, duration: 1, ease: "expo.out", stagger: 0.05 }, p + 0.5); });
+    },
+  };
+
+  /* ── HUD and live state ────────────────────────────────────── */
+  let liveAct = -2;
+  function syncLive() {
+    const t = master.time();
+    let k = -1;
+    actStarts.forEach((s, i) => { if (t >= s + 0.15) k = i; });
+    if (k === liveAct) return;
+    liveAct = k;
+    hud.classList.toggle("is-force", k === ACTS.length - 1 && t > master.labels[ACTS[k].id]);
+  }
+  function updateHUD() {
+    const s = stops[idx];
+    if (s.act < 0) { hudAct.textContent = "Prologue"; hudCount.textContent = "Pick a card to begin"; }
+    else {
+      const a = ACTS[s.act];
+      hudAct.textContent = `Act ${a.roman} · ${a.name}`;
+      hudCount.textContent = s.beat < 0 ? "The draw" : `Move ${s.beat + 1} of ${s.n}`;
+    }
+    $("[data-prev]").disabled = idx === 0;
+    $("[data-next]").disabled = idx === stops.length - 1;
+    hud.classList.toggle("is-force", s.act === ACTS.length - 1 && s.beat >= 0);
+    const hash = s.act < 0 ? "" : "#" + ACTS[s.act].id;
+    if (location.hash !== hash) history.replaceState(null, "", hash || location.pathname + location.search);
+    modeLink.href = "?read" + (hash || "");
+  }
+
+  /* ── Navigation: one gesture, one move ─────────────────────── */
+  let intro = null, busy = false;
+  function go(i, instant) {
+    i = clamp(i, 0, stops.length - 1);
+    if (intro) { intro.progress(1); intro = null; }
+    const from = idx;
+    idx = i;
+    updateHUD();
+    if (playing) playing.kill();
+    const target = stops[i].label;
+    if (instant) { master.seek(target); return; }
+    const tTo = master.labels[target], tNow = master.time();
+    const far = Math.abs(i - from) > 1 && Math.abs(tTo - tNow) > 5;
+    if (far) {
+      // A long jump is a cut: blink, set the table, then perform only the last move.
+      const before = stops[i > from ? i - 1 : Math.min(i + 1, stops.length - 1)].label;
+      busy = true;
+      gsap.to(stage, { autoAlpha: 0, duration: 0.22, ease: "power1.in", onComplete: () => {
+        master.seek(before);
+        gsap.to(stage, { autoAlpha: 1, duration: 0.3 });
+        playing = master.tweenTo(target, { duration: Math.abs(tTo - master.labels[before]), ease: "none", onComplete: () => (busy = false) });
+      } });
+      return;
+    }
+    const d = Math.abs(tTo - tNow);
+    playing = master.tweenTo(target, { duration: Math.min(d, 3.2), ease: "none" });
+  }
+  const step = (dir) => go(idx + dir);
+
+  // Wheel and trackpad: a gesture is a burst of events; the first push decides, inertia is absorbed.
+  let acc = 0, lastWheel = 0, armed = true;
+  addEventListener("wheel", (e) => {
+    if (e.ctrlKey) return; // pinch zoom
+    e.preventDefault();
+    const now = performance.now();
+    if (now - lastWheel > 240) { armed = true; acc = 0; }
+    lastWheel = now;
+    if (!armed) return;
+    acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (Math.abs(acc) > 28) { step(Math.sign(acc)); armed = false; acc = 0; }
+  }, { passive: false });
+
+  // Touch: swipe up or down
+  let ty = null, tx = null;
+  addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
+  addEventListener("touchmove", (e) => { if (!e.target.closest("input, textarea")) e.preventDefault(); }, { passive: false });
+  addEventListener("touchend", (e) => {
+    if (ty === null) return;
+    const dy = ty - e.changedTouches[0].clientY, dx = tx - e.changedTouches[0].clientX;
+    if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx)) step(dy > 0 ? 1 : -1);
+    ty = null;
+  });
+
+  // Keys
+  addEventListener("keydown", (e) => {
+    const el = e.target;
+    const typing = el.closest && el.closest("input, textarea, select, [contenteditable]");
+    if (typing || e.metaKey || e.ctrlKey || e.altKey) return;
+    const onControl = el.closest && el.closest("button, a");
+    if (["ArrowDown", "ArrowRight", "PageDown"].includes(e.key) || (e.key === " " && !onControl)) { e.preventDefault(); step(e.shiftKey && e.key === " " ? -1 : 1); }
+    else if (["ArrowUp", "ArrowLeft", "PageUp"].includes(e.key)) { e.preventDefault(); step(-1); }
+    else if (e.key === "Home") { e.preventDefault(); go(0); }
+    else if (e.key === "End") { e.preventDefault(); go(stops.length - 1); }
+  });
+  $("[data-prev]").addEventListener("click", () => step(-1));
+  $("[data-next]").addEventListener("click", () => step(1));
+  $("[data-home]").addEventListener("click", (e) => { e.preventDefault(); go(0); });
+
+  // Keyboard focus moving into a hidden act should bring that act on stage
+  stage.addEventListener("focusin", (e) => {
+    const sc = e.target.closest(".scene");
+    if (!sc || sc.dataset.scene === "prologue") return;
+    const k = ACTS.findIndex((a) => a.scene === sc.dataset.scene);
+    if (k >= 0 && stops[idx].act !== k) go(stops.findIndex((s) => s.label === `${ACTS[k].id}-0`), true);
+  });
+
+  /* ── Start ─────────────────────────────────────────────────── */
+  function start() {
+    master = build();
+    const hashAct = ACTS.findIndex((a) => "#" + a.id === location.hash);
+    if (hashAct >= 0) {
+      go(stops.findIndex((s) => s.label === `${ACTS[hashAct].id}-0`), true);
+      return;
+    }
+    updateHUD();
+    const G = geom();
+    intro = gsap.timeline({ delay: 0.1, onComplete: () => (intro = null) });
+    intro.from(".ch", { yPercent: 110, autoAlpha: 0, duration: 1.1, ease: "expo.out", stagger: 0.022 })
+      .from("[data-pro-foot] > *", { y: 24, autoAlpha: 0, duration: 1, ease: "expo.out", stagger: 0.08 }, 0.35)
+      .from(actCards, { x: G.fan(3).x, y: G.H, rotation: 0, duration: 1.4, ease: "expo.out", stagger: 0.04 }, 0.2)
+      .from("[data-cue]", { autoAlpha: 0, duration: 0.8 }, 1.6)
+      .from(hud, { autoAlpha: 0, y: 12, duration: 0.8 }, 1.4);
+  }
+
+  let rw = innerWidth, rh = innerHeight, rt = null;
+  addEventListener("resize", () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => {
+      if (Math.abs(innerWidth - rw) < 2 && Math.abs(innerHeight - rh) < 120) return;
+      rw = innerWidth; rh = innerHeight;
+      const label = stops[idx].label;
+      if (intro) { intro.progress(1); intro = null; }
+      if (playing) playing.kill();
+      master.kill();
+      gsap.set(".actcard, .actcard .pcard__inner, .scene, .beat, .t, .t .pcard__inner, .ch, [data-pro-foot], [data-cue], .demo, .demo .pcard__inner, .force-card, [data-hello-back], .hlayer", { clearProps: "transform,opacity,visibility,filter,zIndex" });
+      master = build();
+      idx = Math.max(0, stops.findIndex((s) => s.label === label));
+      master.seek(stops[idx].label);
+      updateHUD();
+    }, 220);
+  });
+
+  (document.fonts ? document.fonts.ready : Promise.resolve()).then(start);
 })();
