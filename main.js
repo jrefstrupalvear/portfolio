@@ -256,6 +256,7 @@
   });
 
   let master = null, stops = [], idx = 0, playing = null, actStarts = [];
+  const arriveHooks = {}, leaveHooks = {}; // per-stop hooks for the interactive moments
 
   /* ── Geometry ──────────────────────────────────────────────── */
   function geom() {
@@ -557,18 +558,44 @@
             .to(inner(c), { rotationY: 0, duration: 0.6 }, p + 1 + j * 0.16);
         });
       });
-      beat(2, (p) => {
-        const letters = [W_, O_, M_, A_, NA, E_, NE];
+      // Magician's choice: the visitor picks a face-down card (or scrolling picks one for them),
+      // and the patter turns either pick into "woman".
+      const choiceLine = $("[data-choice]");
+      const choiceDefault = choiceLine.textContent;
+      let chosen = null;
+      const choose = (card, auto) => {
+        chosen = card;
+        [woman, women].forEach((c) => c.classList.toggle("is-chosen", c === card));
+        const left = card === woman;
+        choiceLine.textContent = `${auto ? "I took" : "You took"} the ${left ? "left" : "right"} card, so ${left ? "that’s the one we keep." : "that one goes back in the deck, and we keep the other."}`;
+      };
+      [woman, women].forEach((card) => card.addEventListener("click", () => {
+        if (stops[idx].label !== "spelling-2") return;
+        choose(card, false);
+        go(idx + 1);
+      }));
+      arriveHooks["spelling-2"] = () => {
+        chosen = null;
+        choiceLine.textContent = choiceDefault;
+        [woman, women].forEach((c) => { c.classList.remove("is-chosen"); c.classList.add("is-pickable"); });
+      };
+      leaveHooks["spelling-2"] = () => {
+        if (!chosen) choose(Math.random() < 0.5 ? woman : women, true);
+      };
+      arriveHooks["spelling-3"] = () => [woman, women].forEach((c) => c.classList.remove("is-pickable"));
+
+      beat(2, (p) => { // two words left, face down: pick one
         tl.to($$("line", lines), { strokeDashoffset: 1, duration: 0.4 }, p)
           .to([W_, O_, M_, A_, NA], { x: -cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
           .to([E_, NE], { x: cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
           .to([woman, women], { autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.1 }, p + 0.5)
-          .to(ctx, { autoAlpha: 1, y: 0, duration: 0.5 }, p + 0.9)
-          .to(inner(woman), { rotationY: 0, duration: 0.85 }, p + 1.3)
-          .set(woman, { zIndex: 30 }, p + 1.2)
-          .to(woman, { x: -cwB * 0.35, y: wordY - cwB * 0.18, rotation: -2, scale: 1.12, duration: 0.85 }, p + 1.3)
-          .to(women, { autoAlpha: 0.35, y: wordY + cwB * 0.08, duration: 0.6 }, p + 1.5);
-        void letters;
+          .to(ctx, { autoAlpha: 1, y: 0, duration: 0.5 }, p + 0.9);
+      });
+      beat(3, (p) => { // the reveal: whichever was picked, woman stays and turns over
+        tl.set(woman, { zIndex: 30 }, p)
+          .to(women, { x: cwB * 0.9, y: wordY + cwB * 0.12, rotation: 10, autoAlpha: 0.3, duration: 0.7, ease: "power2.inOut" }, p)
+          .to(woman, { x: -cwB * 0.2, y: wordY - cwB * 0.18, rotation: -2, scale: 1.12, duration: 0.85 }, p + 0.25)
+          .to(inner(woman), { rotationY: 0, duration: 0.85 }, p + 0.35);
       });
     },
 
@@ -688,6 +715,7 @@
     const from = idx;
     idx = i;
     updateHUD();
+    if (arriveHooks[stops[i].label]) arriveHooks[stops[i].label]();
     if (playing) playing.kill();
     const target = stops[i].label;
     if (instant) { master.seek(target); return; }
@@ -710,7 +738,11 @@
     const d = Math.abs(tTo - tNow);
     playing = master.tweenTo(target, { duration: Math.max(0.3, Math.min(d, 3.6) / (rushed ? 1.8 : 1)), ease: "none" });
   }
-  const step = (dir) => go(idx + dir);
+  const step = (dir) => {
+    const here = stops[idx] && stops[idx].label;
+    if (dir > 0 && leaveHooks[here]) leaveHooks[here]();
+    go(idx + dir);
+  };
   if (new URLSearchParams(location.search).has("debug")) {
     window.__routine = { get idx() { return idx; }, get n() { return stops.length; }, get time() { return master.time(); },
       get playing() { return !!(playing && playing.isActive()); }, label: (i) => stops[i].label, at: (i) => master.labels[stops[i].label] };

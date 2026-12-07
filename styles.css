@@ -321,6 +321,9 @@ html.show .scene--prologue { display: block; visibility: visible; padding: 0; }
 .bigword { justify-content: center; align-items: center; text-align: center; gap: 4cqw; }
 .bigword span { font-family: var(--f-display); font-weight: 820; font-stretch: 96%; font-size: 19cqw; line-height: 1; color: var(--ink); }
 .bigword small { font-size: 6.4cqw; color: var(--ink-dim); }
+.t.is-pickable { cursor: pointer; }
+.t.is-pickable:hover .pcard__back { box-shadow: 0 0 0 3px var(--gold), 0 18px 40px -16px rgba(0, 0, 0, .6); }
+.t.is-chosen .pcard__back, .t.is-chosen .pcard__face { box-shadow: 0 0 0 3px var(--gold), 0 18px 40px -16px rgba(0, 0, 0, .6); }
 .trie-lines { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .trie-lines line { stroke: var(--chalk-dim); stroke-width: 1.6; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .7; }
 .ctxline {
@@ -470,7 +473,7 @@ html.read .table--grid .t { position: relative; left: auto; top: auto; margin: 0
 html.read .demo { justify-self: start; }
 html.read .scene--force { background-color: var(--red); background-image: var(--lattice); }
 html.read [data-table="force"] { position: relative; height: clamp(320px, 42vw, 440px); }
-html.read .beat--m { display: none; }
+html.read .beat--m, html.read .show-only { display: none; }
 
 /* ───────────────────────── Demos ───────────────────────── */
 /* Ring demo */
