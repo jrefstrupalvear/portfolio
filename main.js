@@ -512,41 +512,42 @@
       beat(2, (p) => { // squared, still mixed
         tl.to(cards, { x: () => r() * 8 - 4, y: (i) => -i * 1.2, rotation: (i) => (mess[i].rotation > 90 ? 180 : 0) + (r() * 10 - 5), duration: 0.9, stagger: 0.03 }, p);
       });
-      beat(3, (p) => { // the ladder
-        tl.to(ladder, { x: (i) => (i - 2) * step, y: ladderY, rotation: 0, duration: 1, stagger: 0.08 }, p)
-          .to(ladder.map(inner), { rotationY: 0, duration: 0.7, stagger: 0.08 }, p + 0.3)
+      // The ladder comes out of the shuffle still mixed: some face up, some face down, one upside down.
+      const mixFlip = [0, 180, 0, 0, 180], mixTurn = [0, 0, 180, 0, 0];
+      const slotX = (i) => (i - 2) * step;
+      const chips = ["3", "2", "2", "not asked", "not asked"].map((t, i) => {
+        const el = document.createElement("span");
+        el.className = "tchip" + (i > 2 ? " tchip--dim" : "");
+        el.textContent = t;
+        table.appendChild(el);
+        return el;
+      });
+      gsap.set(chips, { x: (i) => slotX(i), y: ladderY - cw * 0.7 - 20, xPercent: -50, yPercent: -50, autoAlpha: 0, scale: 0.6 });
+      beat(3, (p) => {
+        tl.to(ladder, { x: (i) => slotX(i), y: ladderY, rotation: (i) => mixTurn[i] + (r() * 4 - 2), duration: 1, stagger: 0.08 }, p)
+          .to(ladder.map(inner), { rotationY: (i) => mixFlip[i], duration: 0.7, stagger: 0.08 }, p + 0.3)
           .to(aside, { x: (i) => (i - 2) * cw * 0.34, y: T.h * 0.31, rotation: (i) => i * 3 - 6, scale: 0.72, duration: 1, stagger: 0.04 }, p + 0.1)
           .to(aside.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2);
       });
-      // The cut-off as Triumph sees it: one spread, answered rungs face up, unasked rungs face down.
-      const fan = (s) => ({ x: (s - 2) * cw * 0.8, y: ladderY + Math.pow(s - 2, 2) * cw * 0.03, rotation: (s - 2) * 2.5 });
-      beat(4, (p) => {
-        tl.to(ladder, { x: (i) => i * 1.5, y: (i) => ladderY - i, rotation: () => r() * 4 - 2, duration: 0.55, ease: "power2.in" }, p)
-          .to(ladder, { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, duration: 0.95, stagger: 0.06, ease: "power3.out" }, p + 0.6)
-          .to([predict, deploy].map(inner), { rotationY: 180, duration: 0.7, stagger: 0.1 }, p + 0.75)
-          .to([$(".score", connect), $(".score", structure), $(".score", surface)], { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.2, ease: "back.out(2)" }, p + 1.35);
+      beat(4, (p) => { // the answers arrive; the cards stay mixed
+        tl.to(chips, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.22, ease: "back.out(2)" }, p)
+          .to([predict, deploy], { y: ladderY + cw * 0.12, duration: 0.6, stagger: 0.1 }, p + 0.8);
       });
-      beat(5, (p) => { // the stable sort, inside the spread
-        tl.to(structure, { x: fan(0).x, rotation: fan(0).rotation, duration: 0.9 }, p)
-          .to(surface, { x: fan(1).x, rotation: fan(1).rotation, duration: 0.9 }, p + 0.05)
-          .to(connect, { x: fan(2).x, rotation: fan(2).rotation, duration: 1.1 }, p + 0.1)
-          .to(connect, { y: ladderY - cw * 0.8, duration: 0.55, ease: "sine.out" }, p + 0.1)
-          .to(connect, { y: fan(2).y, duration: 0.55, ease: "sine.in" }, p + 0.65)
-          .set(connect, { zIndex: 4 }, p + 0.6).set(structure, { zIndex: 2 }, p).set(surface, { zIndex: 3 }, p);
+      beat(5, (p) => { // the sort is the snap: square, spread, one card face up
+        tl.to(chips, { autoAlpha: 0, scale: 0.6, duration: 0.3, stagger: 0.03 }, p)
+          .to(cards, { x: 0, y: (i) => -i * 1.2, rotation: () => r() * 6 - 3, scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.02 }, p + 0.1)
+          .to(cards.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2)
+          .set(structure, { zIndex: 40 }, p + 1)
+          .to(cards, { x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.05)
+          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 1.75)
+          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 1.75);
       });
-      beat(6, (p) => { // Triumph
-        tl.to($$(".score", table), { autoAlpha: 0, duration: 0.3 }, p)
-          .to(cards, { x: 0, y: (i) => -i * 1.2, rotation: () => r() * 6 - 3, scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.02 }, p)
-          .to(cards.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.1)
-          .to(cards, { ...{ x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation }, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.05)
-          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 1.7);
+      beat(6, (p) => { // why it had to be that card
+        tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
+          .to(cards.filter((c) => c !== structure), { autoAlpha: 0.22, y: "+=14", duration: 0.7 }, p);
       });
-      beat(7, (p) => { // why it had to be that card
-        tl.to(structure, { y: -T.h * 0.14, scale: G.mobile ? 1.6 : 1.55, rotation: 0, zIndex: 30, duration: 0.9 }, p)
-          .to(cards.filter((c) => c !== structure), { autoAlpha: 0.28, y: "+=12", duration: 0.7 }, p);
-      });
-      beat(8, (p) => { // the visible half
-        tl.to(cards, { y: T.h * 0.9, autoAlpha: 0, rotation: () => r() * 30 - 15, duration: 0.8, stagger: 0.03, ease: "power2.in" }, p)
+      beat(7, (p) => { // the visible half
+        tl.to([...cards, ...chips], { y: T.h * 0.9, autoAlpha: 0, rotation: () => r() * 30 - 15, duration: 0.8, stagger: 0.03, ease: "power2.in" }, p)
           .to(demo, { autoAlpha: 1, y: 0, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.5)
           .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.75);
       });

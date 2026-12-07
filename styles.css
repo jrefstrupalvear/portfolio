@@ -307,6 +307,14 @@ html.show .scene--prologue { display: block; visibility: visible; padding: 0; }
   color: var(--red); border: 1.2cqw solid var(--red); border-radius: 3cqw; padding: 1cqw 4cqw; opacity: 0;
   background: rgba(244, 240, 230, .85);
 }
+.tchip {
+  position: absolute; left: 50%; top: 50%; z-index: 50; white-space: nowrap;
+  font-family: var(--f-mono); font-size: 13px; font-weight: 500; line-height: 1;
+  padding: 6px 11px; border-radius: 99px; background: var(--stock); color: var(--ink);
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .6);
+}
+.tchip--dim { background: transparent; color: var(--chalk-dim); border: 1px dashed rgba(236, 232, 222, .35); font-size: 11px; }
+@media (max-width: 760px) { .tchip { font-size: 11px; padding: 5px 8px; } .tchip--dim { font-size: 9px; padding: 4px 6px; } }
 .letterface { justify-content: center; align-items: center; inset: 10%; }
 .letterface span { font-family: var(--f-display); font-weight: 820; font-stretch: 110%; font-size: 52cqw; line-height: 1; color: var(--ink); text-transform: uppercase; }
 .letterface--new span { color: var(--red); }
