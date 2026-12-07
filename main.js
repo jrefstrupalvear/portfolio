@@ -47,7 +47,7 @@
 
   /* ── The acts ──────────────────────────────────────────────── */
   const ACTS = [
-    { id: "bothunterx", scene: "oil", name: "Oil and Water", proj: "BotHunterX", rank: "A", suit: "spade", roman: "I" },
+    { id: "bothunterx", scene: "oil", name: "Out of This World", proj: "BotHunterX", rank: "A", suit: "spade", roman: "I" },
     { id: "triumph", scene: "triumph", name: "Triumph", proj: "AILO Data Maturity Assessment", rank: "Q", suit: "heart", roman: "II" },
     { id: "spelling", scene: "spell", name: "The Spelling Trick", proj: "Context-Aware Spell Checker", rank: "J", suit: "diamond", roman: "III" },
     { id: "deck", scene: "ribbon", name: "Ribbon Spread", proj: "Coursework", rank: "10", suit: "club", roman: "IV" },
@@ -416,15 +416,15 @@
 
   /* ── The tricks ────────────────────────────────────────────── */
   const ROUTINES = {
-    /* Act I: Oil and Water — BotHunterX */
+    /* Act I: Out of This World — BotHunterX */
     oil(tl, beat, { table, T, G }) {
       table.innerHTML = "";
       const n = 8, r = rng(11);
-      const cw = Math.min(T.h * 0.3, T.w / 5.2, 128);
+      const cw = Math.min(T.h * 0.3, T.w / (G.mobile ? 4.6 : 5.2), 128);
       table.style.setProperty("--cw", cw + "px");
       const hosts = Array.from({ length: n }, (_, i) => {
-        const bad = i % 2 === 1;
-        const suit = bad ? (i % 4 === 1 ? "heart" : "diamond") : (i % 4 === 0 ? "spade" : "club");
+        const bad = [1, 2, 5, 7].includes(i);
+        const suit = bad ? (i % 2 ? "heart" : "diamond") : (i % 2 ? "club" : "spade");
         const ip = `10.0.${4 + i}.${(i * 37) % 200 + 12}`;
         const c = makeCard({
           rank: String(i + 2), suit, back: "blue", bodyClass: "hostface",
@@ -437,30 +437,43 @@
       });
       const good = hosts.filter((c) => !c.dataset.bad), bad = hosts.filter((c) => c.dataset.bad);
       const gap = Math.min(cw * 1.1, (T.w - cw) / (n - 1));
+      const row = (i) => ({ x: (i - (n - 1) / 2) * gap, y: 0 });
+      // A fixed shuffle: the order the deck is mixed into, and the order it is dealt from.
+      const order = [5, 0, 3, 7, 2, 6, 1, 4];
+      const depth = (c) => order.indexOf(hosts.indexOf(c));
+      const sideX = Math.min(T.w * 0.27, cw * 1.95);
       hosts.forEach((c, i) => {
-        gsap.set(c, { x: i * 0.8 - 3, y: -i * 0.8, rotation: r() * 6 - 3, autoAlpha: 1, scale: 1, filter: "blur(0px)" });
-        gsap.set(inner(c), { rotationY: 180, transformPerspective: 1100 });
+        gsap.set(c, { ...row(i), rotation: 0, autoAlpha: 1, scale: 1, filter: "blur(0px)", zIndex: i + 1 });
+        gsap.set(inner(c), { rotationY: 0, transformPerspective: 1100 });
       });
       gsap.set($$(".stamp", table), { autoAlpha: 0, scale: 0.4 });
-      const sideX = Math.min(T.w * 0.26, cw * 1.9);
 
-      beat(0);
-      beat(1, (p) => {
-        tl.to(hosts, { x: (i) => (i - (n - 1) / 2) * gap, y: 0, rotation: 0, duration: 0.9, stagger: 0.05 }, p)
-          .to(hosts.map(inner), { rotationY: 0, duration: 0.7, stagger: 0.07 }, p + 0.35);
+      beat(0); // face up: the possible adversaries
+      beat(1, (p) => { // face down, mixed in
+        tl.to(hosts.map(inner), { rotationY: 180, duration: 0.6, stagger: 0.05 }, p)
+          .to(hosts, { x: () => (r() - 0.5) * T.w * 0.5, y: () => (r() - 0.5) * T.h * 0.3, rotation: () => r() * 40 - 20, duration: 0.8, stagger: { each: 0.04, from: "random" } }, p + 0.55)
+          .set(hosts, { zIndex: (i, c) => n - depth(c) }, p + 1.3)
+          .to(hosts, { x: (i, c) => depth(c) * 0.8 - 3, y: (i, c) => -(n - depth(c)) * 1.1, rotation: () => r() * 6 - 3, duration: 0.7, stagger: 0.03 }, p + 1.35);
       });
-      beat(2, (p) => {
-        tl.to($$(".stamp", table), { autoAlpha: 1, scale: 1, duration: 0.35, stagger: 0.06, ease: "back.out(2)" }, p)
-          .to(good, { x: -sideX, y: (i) => (i - (good.length - 1) / 2) * cw * 0.42, rotation: (i) => i * 2 - 3, duration: 1, stagger: 0.05 }, p + 0.6)
-          .to(bad, { x: sideX, y: (i) => (i - (bad.length - 1) / 2) * cw * 0.42, rotation: (i) => 3 - i * 2, duration: 1, stagger: 0.05 }, p + 0.6);
+      beat(2, (p) => { // dealt into two face-down piles, one card at a time from the top
+        const dealt = { good: 0, bad: 0 };
+        order.forEach((hi, k) => {
+          const c = hosts[hi], isBad = !!c.dataset.bad, m = isBad ? dealt.bad++ : dealt.good++;
+          tl.set(c, { zIndex: 20 + m }, p + k * 0.28)
+            .to(c, { x: (isBad ? 1 : -1) * sideX + (r() * 6 - 3), y: -m * 2.2, rotation: r() * 8 - 4, duration: 0.45, ease: "power2.out" }, p + k * 0.28);
+        });
       });
-      beat(3, (p) => {
-        tl.to(bad, { x: sideX * 0.8, scale: 1.08, duration: 0.5 }, p)
-          .to(bad, { rotation: "+=7", duration: 0.09, repeat: 7, yoyo: true, ease: "sine.inOut", stagger: 0.05 }, p + 0.5);
+      beat(3, (p) => { // the reveal: both piles spread face up, each card cascading over the one above
+        tl.set(good, { zIndex: (i) => 30 + i }, p).set(bad, { zIndex: (i) => 30 + i }, p)
+          .to(good, { x: -sideX, y: (i) => (i - (good.length - 1) / 2) * cw * 0.42, rotation: (i) => i * 2 - 3, duration: 0.8, stagger: 0.05 }, p)
+          .to(bad, { x: sideX, y: (i) => (i - (bad.length - 1) / 2) * cw * 0.42, rotation: (i) => 3 - i * 2, duration: 0.8, stagger: 0.05 }, p)
+          .to([...good, ...bad].map(inner), { rotationY: 0, duration: 0.7, stagger: 0.07 }, p + 0.45)
+          .to($$(".stamp", table), { autoAlpha: 1, scale: 1, duration: 0.35, stagger: 0.05, ease: "back.out(2)" }, p + 1.2);
       });
-      beat(4, (p) => {
-        tl.to(bad, { autoAlpha: 0, scale: 0.4, y: "-=40", filter: "blur(10px)", rotation: "+=25", duration: 0.7, ease: "power2.in", stagger: 0.08 }, p)
-          .to(good, { x: (i) => (i - 1.5) * cw * 0.16, y: (i) => -i * 2, rotation: (i) => i * 1.5 - 2, duration: 0.9 }, p + 0.55);
+      beat(4, (p) => { // eliminated
+        tl.to(bad, { rotation: "+=7", duration: 0.09, repeat: 5, yoyo: true, ease: "sine.inOut", stagger: 0.04 }, p)
+          .to(bad, { autoAlpha: 0, scale: 0.4, y: "-=40", filter: "blur(10px)", rotation: "+=25", duration: 0.7, ease: "power2.in", stagger: 0.08 }, p + 0.6)
+          .to(good, { x: (i) => (i - 1.5) * cw * 0.16, y: (i) => -i * 2, rotation: (i) => i * 1.5 - 2, duration: 0.9 }, p + 1.15);
       });
     },
 
@@ -512,8 +525,9 @@
       beat(2, (p) => { // squared, still mixed
         tl.to(cards, { x: () => r() * 8 - 4, y: (i) => -i * 1.2, rotation: (i) => (mess[i].rotation > 90 ? 180 : 0) + (r() * 10 - 5), duration: 0.9, stagger: 0.03 }, p);
       });
-      // The ladder comes out of the shuffle still mixed: some face up, some face down, one upside down.
-      const mixFlip = [0, 180, 0, 0, 180], mixTurn = [0, 0, 180, 0, 0];
+      // Going back into the deck, every card lands every which way: face up, face down, upside down.
+      // The top card (History) is face down, so righting the deck inside the square is invisible.
+      const mixFlip = [180, 0, 0, 180, 0, 180, 0, 180, 0, 180], mixTurn = [0, 180, 0, 0, 180, 0, 0, 180, 0, 0];
       const slotX = (i) => (i - 2) * step;
       const chips = ["3", "2", "2", "not asked", "not asked"].map((t, i) => {
         const el = document.createElement("span");
@@ -524,8 +538,8 @@
       });
       gsap.set(chips, { x: (i) => slotX(i), y: ladderY - cw * 0.7 - 20, xPercent: -50, yPercent: -50, autoAlpha: 0, scale: 0.6 });
       beat(3, (p) => {
-        tl.to(ladder, { x: (i) => slotX(i), y: ladderY, rotation: (i) => mixTurn[i] + (r() * 4 - 2), duration: 1, stagger: 0.08 }, p)
-          .to(ladder.map(inner), { rotationY: (i) => mixFlip[i], duration: 0.7, stagger: 0.08 }, p + 0.3)
+        tl.to(ladder, { x: (i) => slotX(i), y: ladderY, rotation: () => r() * 4 - 2, duration: 1, stagger: 0.08 }, p)
+          .to(ladder.map(inner), { rotationY: 0, duration: 0.7, stagger: 0.08 }, p + 0.3)
           .to(aside, { x: (i) => (i - 2) * cw * 0.34, y: T.h * 0.31, rotation: (i) => i * 3 - 6, scale: 0.72, duration: 1, stagger: 0.04 }, p + 0.1)
           .to(aside.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2);
       });
@@ -533,14 +547,22 @@
         tl.to(chips, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.22, ease: "back.out(2)" }, p)
           .to([predict, deploy], { y: ladderY + cw * 0.12, duration: 0.6, stagger: 0.1 }, p + 0.8);
       });
-      beat(5, (p) => { // the sort is the snap: square, spread, one card face up
+      beat(5, (p) => { // the sort is the snap
         tl.to(chips, { autoAlpha: 0, scale: 0.6, duration: 0.3, stagger: 0.03 }, p)
-          .to(cards, { x: 0, y: (i) => -i * 1.2, rotation: () => r() * 6 - 3, scale: 1, autoAlpha: 1, duration: 0.8, stagger: 0.02 }, p + 0.1)
-          .to(cards.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2)
-          .set(structure, { zIndex: 40 }, p + 1)
-          .to(cards, { x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.05)
-          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 1.75)
-          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 1.75);
+          // 1. They turn every which way as they're gathered
+          .to(cards.map(inner), { rotationY: (i) => mixFlip[i], duration: 0.6, stagger: 0.04 }, p + 0.1)
+          .to(cards, { rotation: (i) => mixTurn[i] + (r() * 10 - 5), scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.04 }, p + 0.1)
+          // 2. Squared into the deck, still mixed
+          .to(cards, { x: () => r() * 6 - 3, y: (i) => -i * 1.2, rotation: (i) => mixTurn[i] + (r() * 6 - 3), duration: 0.7, stagger: 0.03, ease: "power2.inOut" }, p + 0.85)
+          // 3. The snap: a squeeze, and inside the square every card is righted face down
+          .to(cards, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, p + 1.65)
+          .set(cards.map(inner), { rotationY: 180 }, p + 1.72)
+          .set(cards, { rotation: () => r() * 4 - 2 }, p + 1.72)
+          .set(structure, { zIndex: 40 }, p + 1.8)
+          // 4. The spread: one card face up
+          .to(cards, { x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.95)
+          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 2.65)
+          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 2.65);
       });
       beat(6, (p) => { // why it had to be that card
         tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
@@ -768,7 +790,7 @@
     const now = performance.now(), rushed = now - lastGo < 900;
     lastGo = now;
     const d = Math.abs(tTo - tNow);
-    playing = master.tweenTo(target, { duration: Math.max(0.3, Math.min(d, 2.8) / (rushed ? 1.8 : 1)), ease: "none" });
+    playing = master.tweenTo(target, { duration: Math.max(0.3, Math.min(d, 3.6) / (rushed ? 1.8 : 1)), ease: "none" });
   }
   const step = (dir) => go(idx + dir);
   if (new URLSearchParams(location.search).has("debug")) {

@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=16">
+  <link rel="stylesheet" href="styles.css?v=20">
   <script>
     // Decide the mode before first paint: the show, or the plain page.
     (function () {
@@ -72,17 +72,17 @@
       <p class="prologue__cue" data-cue aria-live="polite"><span data-cue-text>Pick a card, or scroll and I’ll choose</span></p>
     </section>
 
-    <!-- ACT I · OIL AND WATER -->
+    <!-- ACT I · OUT OF THIS WORLD -->
     <section class="scene" id="bothunterx" data-scene="oil" aria-labelledby="a1-title">
       <div class="scene__text">
-        <h2 id="a1-title" class="act__title">Oil and Water</h2>
+        <h2 id="a1-title" class="act__title">Out of This World</h2>
         <p class="act__sub">BotHunterX <i></i> Research, Center for Research Computing <i></i> Aug 2026 – now</p>
         <div class="beats">
-          <div class="beat"><p>In the classic, red and black cards are mixed together and then separate on their own. BotHunterX does that to a university network: it sorts legitimate AI model servers from the ones that shouldn’t be there, toward NSF research-cybersecurity controls 11 and 12.</p></div>
-          <div class="beat"><p><b>Locate.</b> Nmap sweeps the network for hosts serving AI models. Every card that turns over is a machine answering on a model port.</p></div>
-          <div class="beat"><p><b>Validate.</b> TLS certificates, file digests and signatures are checked against what a legitimate deployment should look like. The trustworthy hosts settle on one side; the suspect ones drift to the other.</p></div>
-          <div class="beat"><p><b>Interrogate.</b> Suspect models are questioned in conversation to find out what they really are.</p></div>
-          <div class="beat"><p><b>Eliminate, then keep watching.</b> I’m speeding up the pipeline, adding model selection so detection can be evaluated across multiple AI models, designing dynamic honeypots to bait adversarial bots, and I built the dashboard that connects Raspberry Pi decoys.</p><p class="stack">Python · Nmap · Ollama · Linux · Raspberry Pi</p><p class="note">The hosts on these cards are synthetic.</p></div>
+          <div class="beat"><p>Paul Curry’s classic starts with the cards face up. These are the possible adversaries: legitimate AI model servers in black, rogue ones in red. BotHunterX hunts them on a university network, toward NSF research-cybersecurity controls 11 and 12.</p></div>
+          <div class="beat"><p><b>Laid throughout the network.</b> Turn them face down and mix them in. Good and bad sit side by side, and from the outside they look exactly the same.</p></div>
+          <div class="beat"><p><b>The sort.</b> In the trick, the spectator deals the cards into two piles at random and, by magic, gets every one right. BotHunterX sorts on purpose and validates as it goes: Nmap locates every host serving a model, TLS certificates, file digests and signatures are checked against a legitimate deployment, and suspect models are questioned in conversation.</p></div>
+          <div class="beat"><p><b>The reveal.</b> Turn both piles over: the legitimate hosts on one side, every adversary on the other.</p></div>
+          <div class="beat"><p><b>Eliminated.</b> The adversaries go. I’m speeding up the pipeline, adding model selection so detection can be evaluated across multiple AI models, designing dynamic honeypots to bait adversarial bots, and I built the dashboard that connects Raspberry Pi decoys.</p><p class="stack">Python · Nmap · Ollama · Linux · Raspberry Pi</p><p class="note">The hosts on these cards are synthetic.</p></div>
         </div>
       </div>
       <div class="table" data-table="oil" aria-hidden="true"></div>
@@ -98,9 +98,9 @@
           <div class="beat"><p><b>The mess.</b> AILO helps companies put their data to work. Every first conversation starts the same way: some things the client knows, some they’re guessing, all of it shuffled together. Untangling it took a consultant and a meeting.</p></div>
           <div class="beat"><p><b>The conditions.</b> The brief: turn that meeting into something a stranger finishes from a LinkedIn ad. That fixed the rules of the trick.</p>
             <ul class="conditions"><li>Ten questions, at most.</li><li>End on one specific next step, not a score.</li><li>English and Danish.</li><li>It has to feel like play, not a form.</li></ul></div>
-          <div class="beat"><p><b>The ladder.</b> Five technical questions form a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below it; you can’t forecast from data you can’t find. Pulled out of the shuffle they’re still a mess, face up and face down, which is how most companies see their own data. Profile and team questions go to the side: they shape AILO’s follow-up, not the reveal.</p></div>
-          <div class="beat"><p><b>The answers.</b> Every answer scores 1–4 and decides whether the climb continues. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer ends the climb, so predict and deploy are never asked: nothing there could change the outcome. The cards are still mixed.</p></div>
-          <div class="beat"><p><b>The sort is the snap.</b> Every weak answer becomes a suggestion, ranked lowest score first. Structure and surface tie at 2, and JavaScript’s sort is stable, so the tie keeps ladder order and the deeper rung wins. Square the deck, spread it again: every card is face down except one. Structure, the point to focus on.</p><pre class="code"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
+          <div class="beat"><p><b>The ladder.</b> Five technical questions form a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below it; you can’t forecast from data you can’t find. Profile and team questions go to the side: they shape AILO’s follow-up, not the reveal.</p></div>
+          <div class="beat"><p><b>The answers.</b> Every answer scores 1–4 and decides whether the climb continues. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer ends the climb, so predict and deploy are never asked: nothing there could change the outcome.</p></div>
+          <div class="beat"><p><b>The sort is the snap.</b> Back into the deck they go, face up and face down every which way: the raw answers. Every weak answer becomes a suggestion, ranked lowest score first. Structure and surface tie at 2, and JavaScript’s sort is stable, so the deeper rung wins. One snap, one spread, and every card is face down except one: Structure, the point to focus on.</p><pre class="code"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
           <div class="beat"><p><b>Why it had to be that card.</b> The visitor answers freely, and the outcome is still fixed. Lowest score ranks first, ties go to the deeper rung, and a low foundational answer ends the climb. Given these answers, no other card could come up. That’s what makes it feel like magic, and what makes it trustworthy.</p><p class="note">The reveal reads, roughly: make your data trustworthy by default by automating validation and standardising how it’s entered.</p></div>
           <div class="beat"><p><b>The visible half.</b> On screen, each answer pulls one drifting dot into a ring. Idle drift, quadratic-falloff cursor repulsion and staggered migration all write through one ticker path, so they never fight over a transform. I prototyped it in React + Vite, ported it into AILO’s Next.js App Router with next-intl, routed results to two Web3Forms endpoints, and hand-built every component from Figma.</p><p class="stack">TypeScript · React · Next.js · GSAP · Figma</p></div>
         </div>
@@ -299,6 +299,6 @@
   </nav>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="main.js?v=16"></script>
+  <script src="main.js?v=20"></script>
 </body>
 </html>

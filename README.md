@@ -26,7 +26,7 @@ The page never scrolls. A scroll, swipe, arrow key or the ↑/↓ buttons perfor
 
 | Act | Trick | Project |
 |---|---|---|
-| I | Oil and Water | BotHunterX |
+| I | Out of This World | BotHunterX |
 | II | Triumph (Dai Vernon) | AILO Data Maturity Assessment |
 | III | The Spelling Trick | Context-aware spell checker (live demo) |
 | IV | Ribbon spread and turnover | Coursework |
