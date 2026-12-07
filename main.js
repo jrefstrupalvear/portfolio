@@ -274,6 +274,11 @@
     return { W, H, mobile, aw, ah, fan, dock, title };
   }
   const tableSize = (t) => ({ w: t.clientWidth, h: t.clientHeight });
+  // Phones: the y offset that moves something centred in a table to the middle of the free screen
+  const toScreenCentre = (table, G) => {
+    const r = table.getBoundingClientRect();
+    return (64 + (G.H - 92)) / 2 - (r.top + r.height / 2);
+  };
 
   /* ── Build the routine ─────────────────────────────────────── */
   function build() {
@@ -438,7 +443,9 @@
       cards.forEach((c, i) => { gsap.set(c, { ...ribbon(i), zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1100 }); });
       gsap.set($$(".score, .stopmark", table), { autoAlpha: 0, scale: 0.6 });
       const demo = $('[data-demo="ring"]', scene);
-      $(".pcard", demo).style.width = Math.min(T.w * 0.9, (T.h * 0.96) / 1.4, 360) + "px";
+      $(".pcard", demo).style.width = (G.mobile ? Math.min(G.W * 0.86, (G.H - 170) / 1.4) : Math.min(T.w * 0.9, (T.h * 0.96) / 1.4, 360)) + "px";
+      const demoY = G.mobile ? toScreenCentre(table, G) : 0;
+      const sceneText = $(".scene__text", scene);
       gsap.set(demo, { autoAlpha: 0, y: G.H * 0.4, rotation: -8 });
       gsap.set(inner($(".pcard", demo)), { rotationY: 180, transformPerspective: 1400 });
       const mess = cards.map(() => ({ x: (r() - 0.5) * T.w * 0.58, y: (r() - 0.5) * T.h * 0.36, rotation: r() * 70 - 35 + (r() < 0.3 ? 180 : 0), flip: r() < 0.5 ? 180 : 0 }));
@@ -496,13 +503,14 @@
       });
       beat(7, (p) => { // the visible half
         tl.to([...cards, ...chips], { y: T.h * 0.9, autoAlpha: 0, rotation: () => r() * 30 - 15, duration: 0.8, stagger: 0.03, ease: "power2.in" }, p)
-          .to(demo, { autoAlpha: 1, y: 0, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.5)
+          .to(demo, { autoAlpha: 1, y: demoY, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.5)
           .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.75);
+        if (G.mobile) tl.to(sceneText, { autoAlpha: 0, duration: 0.4 }, p + 0.2); // the card gets the screen
       });
     },
 
     /* Act III: The Spelling Trick — context-aware spell checker */
-    spell(tl, beat, { table, T, G }) {
+    spell(tl, beat, { table, T, G, scene }) {
       table.innerHTML = "";
       const cw = Math.min(T.w / 6.2, T.h * 0.22, 112);
       const cwB = G.mobile ? Math.min(T.w / 2.9, (T.h - 56) / 1.85, 210) : Math.min(T.w / 2.9, (T.h * 0.56) / 1.4, 210);
@@ -585,18 +593,26 @@
       };
       arriveHooks["spelling-3"] = () => [woman, women].forEach((c) => c.classList.remove("is-pickable"));
 
+      const sceneText = $(".scene__text", scene);
+      const cwP = Math.min(G.W * 0.4, (G.H - 240) / 1.4);
+      const pickS = cwP / cwB, pickY = G.mobile ? toScreenCentre(table, G) + cwP * 0.1 : 0;
+      const ctxY = G.mobile ? pickY + T.h / 2 - cwP * 0.72 - 52 : 0; // the "not a ___ who" line sits just above them
+      const pickAt = (side) => (G.mobile ? { x: side * cwP * 0.56, y: pickY, scale: pickS, rotation: side * 3 } : { scale: 1 });
       beat(2, (p) => { // two words left, face down: pick one
         tl.to($$("line", lines), { strokeDashoffset: 1, duration: 0.4 }, p)
           .to([W_, O_, M_, A_, NA], { x: -cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
           .to([E_, NE], { x: cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
-          .to([woman, women], { autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.1 }, p + 0.5)
-          .to(ctx, { autoAlpha: 1, y: 0, duration: 0.5 }, p + 0.9);
+          .to(woman, { autoAlpha: 1, ...pickAt(-1), duration: 0.6 }, p + 0.5)
+          .to(women, { autoAlpha: 1, ...pickAt(1), duration: 0.6 }, p + 0.6)
+          .to(ctx, { autoAlpha: 1, y: ctxY, duration: 0.5 }, p + 0.9);
+        if (G.mobile) tl.to(sceneText, { autoAlpha: 0, duration: 0.4 }, p + 0.3);
       });
       beat(3, (p) => { // the reveal: whichever was picked, woman stays and turns over
         tl.set(woman, { zIndex: 30 }, p)
-          .to(women, { x: cwB * 0.9, y: wordY + cwB * 0.12, rotation: 10, autoAlpha: 0.3, duration: 0.7, ease: "power2.inOut" }, p)
+          .to(women, { x: cwB * 0.9, y: wordY + cwB * 0.12, rotation: 10, scale: 1, autoAlpha: 0.3, duration: 0.7, ease: "power2.inOut" }, p)
           .to(woman, { x: -cwB * 0.2, y: wordY - cwB * 0.18, rotation: -2, scale: 1.12, duration: 0.85 }, p + 0.25)
           .to(inner(woman), { rotationY: 0, duration: 0.85 }, p + 0.35);
+        if (G.mobile) tl.to(ctx, { y: 0, duration: 0.7 }, p).to(sceneText, { autoAlpha: 1, duration: 0.5 }, p + 0.5);
       });
     },
 
