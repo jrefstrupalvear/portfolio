@@ -20,7 +20,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=40">
+  <link rel="stylesheet" href="styles.css?v=41">
   <script>
     // Decide the mode before first paint: the show, or the plain page.
     (function () {
@@ -72,14 +72,14 @@
           <span class="hero__line">Refstrup Alvear</span>
         </h1>
         <div class="prologue__foot" data-pro-foot>
-          <p class="hero__lede">Software engineer, security researcher and amateur magician. I build systems that sort signal from noise. This portfolio is a card routine: seven tricks, one for each piece of work.</p>
+          <p class="hero__lede">I’m a software engineer and security researcher. I like building systems that tell the real thing from the fake one. Above all, though, I’m an amateur magician, so this whole portfolio is a card routine. Seven tricks, one for each piece of my work. Pick a card and I’ll show you.</p>
           <p class="hero__facts">CS at Notre Dame ’29 <i></i> Research Assistant, Center for Research Computing <i></i> SWE Intern, AILO Data Solutions</p>
           <div class="hero__actions">
             <a class="btn btn--solid" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a>
           </div>
         </div>
       </div>
-      <p class="prologue__cue" data-cue aria-live="polite"><span data-cue-text>Pick a card, or scroll and I’ll choose</span></p>
+      <p class="prologue__cue" data-cue aria-live="polite"><span data-cue-text>Pick a card, or scroll and I’ll choose for you</span></p>
     </section>
 
     <!-- ACT I · OUT OF THIS WORLD -->
@@ -88,11 +88,11 @@
         <h2 id="a1-title" class="act__title">Out of This World</h2>
         <p class="act__sub">BotHunterX <i></i> Research, Center for Research Computing <i></i> Aug 2026 – now</p>
         <div class="beats">
-          <div class="beat"><p class="m-only">Paul Curry’s classic starts face up: the possible adversaries, legitimate AI model servers in black and rogue ones in red, on a university network.</p><p class="m-hide">Paul Curry’s classic starts with the cards face up. These are the possible adversaries: legitimate AI model servers in black, rogue ones in red. BotHunterX hunts them on a university network, toward NSF research-cybersecurity controls 11 and 12.</p></div>
-          <div class="beat"><p class="m-only"><b>Laid throughout the network.</b> Face down and mixed in, good and bad look exactly the same.</p><p class="m-hide"><b>Laid throughout the network.</b> Turn them face down and mix them in. Good and bad sit side by side, and from the outside they look exactly the same.</p></div>
-          <div class="beat"><p class="m-only"><b>The sort.</b> In the trick, magic sorts at random. BotHunterX sorts on purpose: Nmap locates, TLS, digests and signatures validate, and suspect models get questioned.</p><p class="m-hide"><b>The sort.</b> In the trick, the spectator deals the cards into two piles at random and, by magic, gets every one right. BotHunterX sorts on purpose and validates as it goes: Nmap locates every host serving a model, TLS certificates, file digests and signatures are checked against a legitimate deployment, and suspect models are questioned in conversation.</p></div>
+          <div class="beat"><p class="m-only">Out of This World: a spectator deals a shuffled deck into two piles, blind, and they come out perfectly sorted. Here the cards are AI servers on a university network. Black is legitimate, red is rogue.</p><p class="m-hide">Here’s a classic called Out of This World. The spectator deals a shuffled deck into two piles without looking, and when we turn them over, one pile is all red and the other is all black. Perfectly sorted, by “magic.” My version is a network at a university. These eight cards are servers that run AI models. The black ones are legitimate. The red ones are rogue.</p></div>
+          <div class="beat"><p class="m-only">Face down and mixed in. On a real network, good and bad servers look exactly alike.</p><p class="m-hide"><b>Laid throughout the network.</b> Now I turn them face down and mix them in. This is the real problem: out on the network, good and bad servers sit side by side, and from the outside they look exactly the same.</p></div>
+          <div class="beat"><p class="m-only">In the trick, the sort is a secret. In BotHunterX it’s the job: Nmap finds the servers, certificates and signatures get checked, and anything suspicious gets questioned.</p><p class="m-hide"><b>The sort.</b> Here’s where the trick and my project part ways. In the trick, the sorting is a secret. In BotHunterX, it’s the whole job, and it isn’t luck. It finds every host serving a model with Nmap. It checks TLS certificates, file digests and signatures against a legitimate deployment. And if a model still looks off, it questions it in conversation. While it works, every host lands in one of two piles. You can’t see which yet.</p></div>
           <div class="beat"><p><b>The reveal.</b> Turn both piles over: the legitimate hosts on one side, every adversary on the other.</p></div>
-          <div class="beat"><p class="m-only"><b>Eliminated.</b> Next: a faster pipeline, model selection, honeypots, and the Raspberry Pi decoy dashboard I built.</p><p class="m-hide"><b>Eliminated.</b> The adversaries go. I’m speeding up the pipeline, adding model selection so detection can be evaluated across multiple AI models, designing dynamic honeypots to bait adversarial bots, and I built the dashboard that connects Raspberry Pi decoys.</p><p class="stack m-hide">Python · Nmap · Ollama · Linux · Raspberry Pi</p><p class="note m-hide">The hosts on these cards are synthetic.</p></div>
+          <div class="beat"><p class="m-only">And the bad ones vanish. Next: a faster pipeline, model comparison, honeypots, and the Raspberry Pi decoy dashboard I built.</p><p class="m-hide"><b>And the bad ones vanish.</b> Next up: a faster pipeline, a way to compare detection across different AI models, and dynamic honeypots that bait hostile bots. I also built the dashboard that connects the Raspberry Pi decoys.</p><p class="stack m-hide">Python · Nmap · Ollama · Linux · Raspberry Pi</p><p class="note m-hide">The hosts on these cards are made up.</p></div>
         </div>
       </div>
       <div class="table" data-table="oil" aria-hidden="true"></div>
@@ -104,15 +104,15 @@
         <h2 id="a2-title" class="act__title">Triumph</h2>
         <p class="act__sub">Data Maturity Assessment <i></i> SWE Intern, AILO Data Solutions, Copenhagen <i></i> May – Jul 2026</p>
         <div class="beats">
-          <div class="beat"><p class="m-only">Dai Vernon’s Triumph: a deck shuffled face up into face down rights itself, except the one card the spectator chose. This survey does the same to a company’s data.</p><p class="m-hide">Dai Vernon’s Triumph: a deck is shuffled face up into face down, a hopeless mess. One snap, and every card rights itself except the one the spectator chose. This is how I built a survey that does the same thing to a company’s data.</p></div>
-          <div class="beat"><p class="m-only"><b>The mess.</b> A company’s first data conversation: some answers known, some guessed, all shuffled together.</p><p class="m-hide"><b>The mess.</b> AILO helps companies put their data to work. Every first conversation starts the same way: some things the client knows, some they’re guessing, all of it shuffled together. Untangling it took a consultant and a meeting.</p></div>
-          <div class="beat"><p class="m-only"><b>The conditions</b> of a survey a stranger finishes from a LinkedIn ad:</p><p class="m-hide"><b>The conditions.</b> The brief: turn that meeting into something a stranger finishes from a LinkedIn ad. That fixed the rules of the trick.</p>
-            <ul class="conditions"><li>Ten questions, at most.</li><li>End on one specific next step, not a score.</li><li>English and Danish.</li><li>It has to feel like play, not a form.</li></ul></div>
-          <div class="beat"><p class="m-only"><b>The ladder.</b> Connect, structure, surface, predict, deploy: each rung depends on the one below. Profile and team questions go to the side.</p><p class="m-hide"><b>The ladder.</b> Five technical questions form a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below it; you can’t forecast from data you can’t find. Profile and team questions go to the side: they shape AILO’s follow-up, not the reveal.</p></div>
-          <div class="beat"><p class="m-only"><b>The answers.</b> Some systems connected (3), data that needs cleaning (2), numbers looked up by hand (2). That last one ends the climb: predict and deploy are never asked.</p><p class="m-hide"><b>The answers.</b> Every answer scores 1–4 and decides whether the climb continues. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer ends the climb, so predict and deploy are never asked: nothing there could change the outcome.</p></div>
-          <div class="beat"><p class="m-only"><b>The sort is the snap.</b> Lowest score first; structure and surface tie at 2 and the stable sort keeps the deeper rung. One card face up: structure.</p><p class="m-hide"><b>The sort is the snap.</b> Back into the deck they go, face up and face down every which way: the raw answers. Every weak answer becomes a suggestion, ranked lowest score first. Structure and surface tie at 2, and JavaScript’s sort is stable, so the deeper rung wins. One snap, one spread, and every card is face down except one: Structure, the point to focus on.</p><pre class="code m-hide"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
-          <div class="beat"><p class="m-only"><b>Why it had to be that card.</b> Lowest score first, ties to the deeper rung, and a low foundational answer ends the climb. No other card could come up.</p><p class="m-hide"><b>Why it had to be that card.</b> The visitor answers freely, and the outcome is still fixed. Lowest score ranks first, ties go to the deeper rung, and a low foundational answer ends the climb. Given these answers, no other card could come up. That’s what makes it feel like magic, and what makes it trustworthy.</p><p class="note m-hide">The reveal reads, roughly: make your data trustworthy by default by automating validation and standardising how it’s entered.</p></div>
-          <div class="beat"><p class="m-only"><b>The visible half.</b> Each answer pulls a drifting dot into the ring. Try it.</p><p class="m-hide"><b>The visible half.</b> On screen, each answer pulls one drifting dot into a ring. Idle drift, quadratic-falloff cursor repulsion and staggered migration all write through one ticker path, so they never fight over a transform. I prototyped it in React + Vite, ported it into AILO’s Next.js App Router with next-intl, routed results to two Web3Forms endpoints, and hand-built every component from Figma.</p><p class="stack m-hide">TypeScript · React · Next.js · GSAP · Figma</p></div>
+          <div class="beat"><p class="m-only">Triumph, from Dai Vernon: shuffle a deck face up and face down, snap, and every card turns the right way except the spectator’s pick. I built a survey that does that to a company’s data.</p><p class="m-hide">This one’s called Triumph, from Dai Vernon, one of the greats. You shuffle a deck so half the cards face up and half face down. It’s a total mess. Then you snap your fingers, and every card turns the right way, except one: the card the spectator picked, still face up in the middle of the deck. I used that idea to build a survey that takes a company’s tangled data and points to the one thing to fix first.</p></div>
+          <div class="beat"><p class="m-only">A company’s first data conversation: some things known, some guessed, all jumbled. It used to take a consultant and a meeting.</p><p class="m-hide"><b>The mess.</b> This is where it starts at AILO, a company that helps businesses put their data to work. Every first conversation looks like this: some things the client knows, some they’re guessing at, all of it jumbled together. Sorting it out used to take a consultant and a meeting.</p></div>
+          <div class="beat"><p class="m-only"><b>The brief:</b> turn that meeting into something a stranger finishes from a LinkedIn ad.</p><p class="m-hide"><b>The conditions.</b> The brief: turn that meeting into something a stranger will finish from a LinkedIn ad. That set the rules.</p>
+            <ul class="conditions"><li>Ten questions, at most.</li><li>End on one next step, not a score.</li><li>English and Danish.</li><li>It has to feel like play, not a form.</li></ul></div>
+          <div class="beat"><p class="m-only"><b>The ladder.</b> Five questions: connect, structure, surface, predict, deploy. Each rung needs the one below. Company and team questions go to the side.</p><p class="m-hide"><b>The ladder.</b> Here’s the deck. Five of the cards are the technical questions, and they stack like rungs on a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below. You can’t forecast from data you can’t find. The other cards, about the company and the team, go to the side. They help AILO follow up, but they don’t decide the answer.</p></div>
+          <div class="beat"><p class="m-only"><b>The answers.</b> Each scores 1 to 4: systems connected (3), data that needs cleaning (2), numbers looked up by hand (2). That last one stops the climb, so predict and deploy are never asked.</p><p class="m-hide"><b>The answers.</b> Now someone answers. Each answer scores from 1 to 4. This sample company has some systems connected (3), data that usually needs cleaning (2), and numbers looked up by hand in a spreadsheet (2). That last answer stops the climb. There’s no point asking about prediction or deployment when the basics aren’t there, so those two are never asked.</p></div>
+          <div class="beat"><p class="m-only"><b>The snap.</b> Lowest score first. Structure and surface tie at 2, and the stable sort keeps the deeper rung. One card stays face up: Structure.</p><p class="m-hide"><b>The snap.</b> Back into the deck they go, mixed up, face up and face down every which way. Those are the raw answers. Every weak one becomes a suggestion, ranked lowest score first. Structure and surface tie at 2, and the sort is stable, so the deeper rung comes out on top. And then the snap. Every card turns face down except one: Structure. That’s where to start.</p><pre class="code m-hide"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
+          <div class="beat"><p class="m-only"><b>The secret.</b> The visitor answers freely, but the outcome is fixed: lowest score first, ties to the deeper rung, a weak foundation stops the climb. No other card could come up.</p><p class="m-hide"><b>The secret.</b> The visitor answers freely, and still only one card could come up. Lowest score ranks first, ties go to the deeper rung, and a weak foundation stops the climb. Given those answers, no other card was possible. That’s what makes it feel like magic, and it’s also why you can trust it.</p><p class="note m-hide">The reveal reads, roughly: make your data trustworthy by default by automating validation and standardising how it’s entered.</p></div>
+          <div class="beat"><p class="m-only"><b>The half you see.</b> Each answer pulls a drifting dot into a ring. Try it.</p><p class="m-hide"><b>The half you see.</b> You’ve seen the trick. This is the half the visitor sees: each answer pulls one drifting dot into a ring. Try it, push the dots around, then answer. Under the hood, the drift, the cursor push and the staggered move into the ring all run through one animation loop, so they never fight over the same card. I prototyped it in React and Vite, rebuilt it inside AILO’s Next.js app with next-intl, sent results to two Web3Forms endpoints, and built every component by hand from Figma.</p><p class="stack m-hide">TypeScript · React · Next.js · GSAP · Figma</p></div>
         </div>
       </div>
       <div class="table" data-table="triumph" aria-hidden="true"></div>
@@ -141,10 +141,10 @@
         <h2 id="a3-title" class="act__title">The Spelling Trick</h2>
         <p class="act__sub">Context-Aware Spell Checker <i></i> Data Structures final <i></i> Apr 2026</p>
         <div class="beats">
-          <div class="beat"><p class="m-only">Spell a card’s name, one card per letter, and the last card lands on the selection. A typo comes in: <b>womn</b>.</p><p class="m-hide">An old principle: name a card, then deal one card for each letter as you spell it, and the last card lands on the selection. My spell checker spells its way to the right word the same way. A typo comes in: <b>womn</b>.</p></div>
-          <div class="beat"><p class="m-only"><b>The trie.</b> One step per letter through a 108,000-word dictionary. Within two edits it reaches <b>woman</b> and <b>women</b>.</p><p class="m-hide"><b>The trie.</b> Each letter is one step down a trie built over a 108,000-word dictionary: O(m) to insert or search, and it loads in 0.34 s. Allow up to two edits and the walk reaches every word nearby. Here that’s <b>woman</b> and <b>women</b>.</p></div>
-          <div class="beat"><p class="m-only"><b>Magician’s choice.</b> Spelling alone can’t choose, so you choose. Tap a card, or scroll and I’ll pick.</p><p class="m-hide"><b>Magician’s choice.</b> Spelling alone can’t choose between woman and women, so you choose. <span class="show-only">Tap a card, or scroll and I’ll pick one for you.</span></p></div>
-          <div class="beat"><p class="m-only"><b>The context.</b> <span data-choice>Whichever card you pick, the one that stays is the one the context points to.</span> A PyTorch model reads the words around the gap: after “not a”, woman. 95% top-1 on 2,000 synthetic typos (in-sample), against 81% for frequency alone.</p><p class="m-hide"><b>The context.</b> <span data-choice>Whichever card you pick, the one that stays is the one the context points to.</span> A PyTorch language model (64-dim embeddings, a 4-word window, a 14,110-word vocabulary) reads the words around the gap, and after “not a” the last card turns over: woman. Like the trick, you can pick either spelling and the context still decides. On 2,000 synthetic typos: 95% top-1 in-sample, against 81% for frequency alone.</p><p class="note m-hide">A known limit: when the word before a typo is misspelled too, the model reads broken context. Correcting left to right, so each fix becomes the next word’s context, is the fix I’d make next.</p><p class="stack m-hide">Python · PyTorch · Tries · Edit distance</p></div>
+          <div class="beat"><p class="m-only">The Spelling Trick: you deal one card per letter as you spell a card’s name, and the last card lands on the chosen one. My spell checker does that with words. A typo comes in: <b>womn</b>.</p><p class="m-hide">This is an old principle called the Spelling Trick. You pick a card, then deal one card for each letter as you spell its name. The last card you deal lands right on the one you chose. My spell checker spells its way to the right word the same way, one letter at a time. Here’s a typo coming in: <b>womn</b>.</p></div>
+          <div class="beat"><p class="m-only"><b>The trie.</b> One step per letter through a 108,000-word dictionary. Within two edits of “womn”, it finds <b>woman</b> and <b>women</b>.</p><p class="m-hide"><b>The trie.</b> Each letter is one step down a tree of words. It’s called a trie, and mine is built on a 108,000-word dictionary. A step is quick (it scales with the length of the word), and the whole thing loads in 0.34 seconds. Let it wander up to two edits away from what was typed, and it finds every word nearby. Here that’s <b>woman</b> and <b>women</b>.</p></div>
+          <div class="beat"><p class="m-only"><b>Magician’s choice.</b> It can’t tell woman from women, so you choose. Whichever you pick, it works out. Tap a card, or scroll and I’ll pick.</p><p class="m-hide"><b>Magician’s choice.</b> Spelling alone can’t tell woman from women, so I’ll ask you. This is called a magician’s choice: whichever card you pick, I can make it work. If you pick the one we want, we keep it. If you don’t, that one goes back in the deck and we keep the other. <span class="show-only">Tap a card, or scroll and I’ll pick for you.</span></p></div>
+          <div class="beat"><p class="m-only"><b>The context.</b> <span data-choice>Whichever card you pick, the one that stays is the one the context points to.</span> A model reads the words around the gap: after “not a”, woman. 95% right on 2,000 made-up typos (tested on its own training words), against 81% for the most-common-word guess.</p><p class="m-hide"><b>The context.</b> <span data-choice>Whichever card you pick, the one that stays is the one the context points to.</span> So how does it really decide? It reads the sentence. A small PyTorch language model (64-dimension embeddings, a four-word window, a 14,110-word vocabulary) looks at the words around the gap, and after “not a” the last card turns over: <b>woman</b>. Like the trick, you could have picked either spelling. The context makes the call. On 2,000 made-up typos it got the top answer right 95% of the time, tested on the same words it trained on, against 81% for picking the most common word.</p><p class="note m-hide">A known limit: when the word before a typo is misspelled too, the model reads broken context. Correcting left to right, so each fix becomes the next word’s context, is the fix I’d make next.</p></div>
         </div>
       </div>
       <div class="table" data-table="spell" aria-hidden="true"></div>
@@ -156,9 +156,9 @@
         <h2 id="a4-title" class="act__title">Ribbon Spread</h2>
         <p class="act__sub">Coursework at Notre Dame</p>
         <div class="beats">
-          <div class="beat"><p>A ribbon spread: the whole deck in one stroke across the table. These are the courses underneath the work.</p></div>
-          <div class="beat"><p>Lift one end, and the whole spread turns over.</p></div>
-          <div class="beat"><p>Six courses, face up.</p></div>
+          <div class="beat"><p>A ribbon spread is when you drag your hand across the table and the whole deck fans out in one smooth line. Here it’s the courses underneath everything you’ve just seen.</p></div>
+          <div class="beat"><p>Now I lift one end, and the whole spread turns over.</p></div>
+          <div class="beat"><p>Six of them, face up.</p></div>
           <div class="beat beat--m"><p>And the last two.</p></div>
         </div>
       </div>
@@ -196,7 +196,7 @@
         <h2 id="a5-title" class="act__title">The Deal</h2>
         <p class="act__sub">Experience and education</p>
         <div class="beats">
-          <div class="beat"><p>Four kings, dealt face up, most recent first. The full story is in the résumé.</p>
+          <div class="beat"><p>No trick this time. I just deal four kings face up, newest first. The whole story is in the résumé.</p>
             <p><a class="btn btn--solid btn--sm" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a></p></div>
         </div>
       </div>
@@ -230,14 +230,14 @@
         <h2 id="a6-title" class="act__title">Color Change</h2>
         <p class="act__sub">About me</p>
         <div class="beats">
-          <div class="beat"><p class="m-only">A Notre Dame CS student based out of San Jose. Last summer I shipped product in Copenhagen; now I do security research at the Center for Research Computing.</p><p class="m-hide">I’m a Notre Dame computer science student, based out of San Jose. Last summer I shipped product in Copenhagen; now I split my time between coursework and security research at the Center for Research Computing.</p></div>
-          <div class="beat"><p class="m-only">I work where systems meet people: algorithms in C, models in PyTorch, and the motion that makes an interface feel effortless.</p><p class="m-hide">I like the seam where systems meet people. A detection pipeline is only useful if someone can read its dashboard, and a ranking model only matters once its answer feels obvious. So I work both sides: algorithms in C, models in PyTorch, and the motion details that make an interface feel effortless.</p></div>
+          <div class="beat"><p class="m-only">A color change: a card turns into a different one in front of you. Hello. I’m a CS student at Notre Dame, from San Jose. Last summer I built product in Copenhagen. Now I do security research.</p><p class="m-hide">This one is a color change: a card in your hand turns into a different one while you watch. The word on this card does the same thing, in a different language each time. So, hello. I’m a computer science student at Notre Dame, based out of San Jose. Last summer I was in Copenhagen building product. Now I split my time between classes and security research at the Center for Research Computing.</p></div>
+          <div class="beat"><p class="m-only">I like where systems meet people: algorithms in C, models in PyTorch, and the details that make an interface feel effortless.</p><p class="m-hide">What I like most is where systems meet people. A detection pipeline only matters if someone can read its dashboard, and a ranking model only matters once its answer feels obvious. So I work on both sides: algorithms in C, models in PyTorch, and the small motion details that make an interface feel effortless.</p></div>
           <div class="beat"><dl class="skills">
             <div><dt>Languages</dt><dd>Python, TypeScript, JavaScript, C, Java, Swift, HTML/CSS</dd></div>
             <div><dt>Frameworks</dt><dd>React, Next.js, Node.js, Express, FastAPI, Flask, PyTorch, SwiftUI, GSAP</dd></div>
             <div><dt>Tools</dt><dd>Git, Linux, SQLite, Nmap, Figma, Xcode, Vite</dd></div>
           </dl></div>
-          <div class="beat"><p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish. I study computer science at Notre Dame (GPA 3.93) and I’m on track to finish the 4+1 B.S./M.S. in four years.</p></div>
+          <div class="beat"><p>I speak English and Spanish fluently, French conversationally, and a growing amount of Danish. I study computer science at Notre Dame (GPA 3.93), and I’m on track to finish the 4+1 B.S./M.S. in four years. Outside of that, you’ve probably worked out by now that I do magic.</p></div>
         </div>
       </div>
       <div class="table" data-table="color" aria-hidden="true">
@@ -261,7 +261,7 @@
     <section class="scene scene--force" id="contact" data-scene="force" aria-labelledby="a7-title">
       <div class="scene__text">
         <h2 id="a7-title" class="act__title">The Force</h2>
-        <p class="act__sub" data-force-sub>Pick a card. Any card.</p>
+        <p class="act__sub" data-force-sub>A last trick. Pick a card. Any card.</p>
         <div class="contact">
           <div class="contact__mail">
             <a class="contact__email" href="mailto:jrefstru@nd.edu">jrefstru@nd.edu</a>
@@ -287,10 +287,10 @@
       <button type="button" class="hud__btn" data-prev aria-label="Previous move"><svg aria-hidden="true"><use href="#i-up"/></svg></button>
       <button type="button" class="hud__btn" data-next aria-label="Next move"><svg aria-hidden="true"><use href="#i-next"/></svg></button>
     </div>
-    <p class="hud__hint">Scroll, swipe or use the arrow keys. Each one is a single move.</p>
+    <p class="hud__hint">Scroll, swipe or use the arrow keys. One move at a time.</p>
   </nav>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="main.js?v=40"></script>
+  <script src="main.js?v=41"></script>
 </body>
 </html>

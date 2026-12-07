@@ -120,12 +120,12 @@
       .to(inner(chosen), { rotationY: 0, duration: SHOW ? 0.9 : 0.01, ease: "power3.inOut" }, SHOW ? 0.55 : 0)
       .call(() => link.focus({ preventScroll: true }));
     link.tabIndex = 0;
-    forceSub.textContent = "The Jack of Hearts. Joshua. Every card in that spread was this one; magicians call it a force. ";
+    forceSub.textContent = "The Jack of Hearts. And that’s me. Every card in that spread was this one: magicians call it a force. Now that you’ve picked me, let’s talk. ";
     const again = document.createElement("button");
     again.type = "button";
     again.className = "btn btn--chip force__again";
     again.textContent = "Shuffle and try again";
-    again.addEventListener("click", () => { forceSub.textContent = "Pick a card. Any card."; setForceFan(true); });
+    again.addEventListener("click", () => { forceSub.textContent = "A last trick. Pick a card. Any card."; setForceFan(true); });
     forceSub.appendChild(document.createElement("br"));
     forceSub.appendChild(again);
   };
@@ -193,7 +193,7 @@
     const render = () => {
       aEl.innerHTML = "";
       if (filled >= N) {
-        qEl.textContent = "Ring complete. In the real survey, the reveal appears here.";
+        qEl.textContent = "Ring complete. In the real survey, your result shows up here.";
         const b = document.createElement("button");
         b.type = "button"; b.textContent = "Run it again";
         b.addEventListener("click", () => {
@@ -246,7 +246,7 @@
       body: `<span class="titleface__act">Act ${a.roman}</span><svg aria-hidden="true"><use href="#s-${a.suit}"/></svg><span class="titleface__name">${a.name}</span><span class="titleface__proj">${a.proj}</span>`,
     })}</div></div>`;
     b.addEventListener("mouseenter", () => { if (idx === 0) { cue.textContent = `Act ${a.roman} · ${a.name}`; cue.parentElement.classList.add("is-hot"); } });
-    b.addEventListener("mouseleave", () => { cue.textContent = "Pick a card, or scroll and I’ll choose"; cue.parentElement.classList.remove("is-hot"); });
+    b.addEventListener("mouseleave", () => { cue.textContent = "Pick a card, or scroll and I’ll choose for you"; cue.parentElement.classList.remove("is-hot"); });
     b.addEventListener("click", () => {
       const title = stops.findIndex((s) => s.label === a.id);
       if (idx === title) go(idx + 1); else go(title);
