@@ -486,31 +486,33 @@
         tl.to(chips, { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.22, ease: "back.out(2)" }, p)
           .to([predict, deploy], { y: ladderY + cw * 0.12, duration: 0.6, stagger: 0.1 }, p + 0.8);
       });
-      beat(5, (p) => { // the sort is the snap
+      beat(5, (p) => { // the sort: back into the deck, mixed
         tl.to(chips, { autoAlpha: 0, scale: 0.6, duration: 0.3, stagger: 0.03 }, p)
           // 1. They turn every which way as they're gathered
           .to(cards.map(inner), { rotationY: (i) => mixFlip[i], duration: 0.6, stagger: 0.04 }, p + 0.1)
           .to(cards, { rotation: (i) => mixTurn[i] + (r() * 10 - 5), scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.04 }, p + 0.1)
           // 2. Squared into the deck, still mixed
-          .to(cards, { x: () => r() * 6 - 3, y: (i) => -i * 1.2, rotation: (i) => mixTurn[i] + (r() * 6 - 3), duration: 0.7, stagger: 0.03, ease: "power2.inOut" }, p + 0.85)
-          // 3. The snap: a squeeze, and inside the square every card rights itself face down,
-          //    except Structure, which stays face up: nobody turns it over, it simply never went back
-          .to(cards, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, p + 1.65)
-          .set(cards.map(inner), { rotationY: (i) => (cards[i] === structure ? 0 : 180) }, p + 1.72)
-          .set(cards, { rotation: () => r() * 4 - 2 }, p + 1.72)
+          .to(cards, { x: () => r() * 6 - 3, y: (i) => -i * 1.2, rotation: (i) => mixTurn[i] + (r() * 6 - 3), duration: 0.7, stagger: 0.03, ease: "power2.inOut" }, p + 0.85);
+      });
+      beat(6, (p) => { // the snap
+        // A squeeze, and inside the square every card rights itself face down, except Structure,
+        // which stays face up: nobody turns it over, it simply never went back
+        tl.to(cards, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, p + 0.2)
+          .set(cards.map(inner), { rotationY: (i) => (cards[i] === structure ? 0 : 180) }, p + 0.27)
+          .set(cards, { rotation: () => r() * 4 - 2 }, p + 0.27)
           // 4. The spread: a slow, classic arc, one card face up among the backs
-          .to(cards, { x: (i) => fanAt(i).x, y: (i) => fanAt(i).y, rotation: (i) => fanAt(i).rotation, duration: 2.4, stagger: 0.09, ease: "power2.inOut" }, p + 2.0)
+          .to(cards, { x: (i) => fanAt(i).x, y: (i) => fanAt(i).y, rotation: (i) => fanAt(i).rotation, duration: 2.4, stagger: 0.09, ease: "power2.inOut" }, p + 0.55)
           // 5. Held a beat, then drawn straight out of the fan along its own axis, staying behind
           //    the cards that overlap it until it clears them; only then does it come forward and square up
-          .to(structure, { x: fanAt(3).x + Math.sin((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, y: fanAt(3).y - Math.cos((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, duration: 1.5, ease: "power2.inOut" }, p + 4.9)
-          .set(structure, { zIndex: 40 }, p + 6.2)
-          .to(structure, { x: fanAt(3).x * 0.5, y: fanAt(3).y - cw * 1.0, rotation: 0, scale: G.mobile ? 1.3 : 1.25, duration: 0.9, ease: "power2.inOut" }, p + 6.2);
+          .to(structure, { x: fanAt(3).x + Math.sin((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, y: fanAt(3).y - Math.cos((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, duration: 1.5, ease: "power2.inOut" }, p + 3.45)
+          .set(structure, { zIndex: 40 }, p + 4.75)
+          .to(structure, { x: fanAt(3).x * 0.5, y: fanAt(3).y - cw * 1.0, rotation: 0, scale: G.mobile ? 1.3 : 1.25, duration: 0.9, ease: "power2.inOut" }, p + 4.75);
       });
-      beat(6, (p) => { // why it had to be that card
+      beat(7, (p) => { // why it had to be that card
         tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
           .to(cards.filter((c) => c !== structure), { autoAlpha: 0.22, y: "+=14", duration: 0.7 }, p);
       });
-      beat(7, (p) => { // the visible half
+      beat(8, (p) => { // the visible half
         tl.to([...cards, ...chips], { y: T.h * 0.9, autoAlpha: 0, rotation: () => r() * 30 - 15, duration: 0.8, stagger: 0.03, ease: "power2.in" }, p)
           .to(demo, { autoAlpha: 1, y: demoY, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.5)
           .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.75);
