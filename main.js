@@ -314,7 +314,8 @@
       }
 
       // Draw the act card: to the centre, turned over
-      tl.set(card, { zIndex: 40 }, t0)
+      // z comes up mid-flight, once the card has left the fan, so rewinding it back never pops at the fan
+      tl.set(card, { zIndex: 40 }, t0 + 0.95)
         .to(card, { ...G.title, duration: 1.15 }, t0 + 0.2)
         .to(inner(card), { rotationY: 0, duration: 0.9 }, t0 + 0.55);
       tl.addLabel(a.id);
