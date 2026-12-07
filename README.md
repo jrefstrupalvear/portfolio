@@ -41,4 +41,6 @@ Replace `assets/Joshua_Refstrup_Alvear_Resume.pdf` with the new PDF, keeping the
 
 ## Deploying
 
-The site is plain static files, so it runs on GitHub Pages, Netlify or Vercel as is. Note that `jrefstrupalvear.github.io` currently serves the Workflow Field Guide's crawler rules, so put the portfolio in its own repo (for example `portfolio`, served at `/portfolio/`) or move those rules first.
+Live at **https://jrefstrupalvear.github.io/portfolio/**, served by GitHub Pages from the root of `main`. Every push to `main` redeploys in about a minute. `.nojekyll` makes GitHub serve the files as they are.
+
+When a CSS or JS change doesn't show up after deploying, bump the `?v=` number on the `styles.css` and `main.js` links in `index.html` so browsers fetch the new files.
