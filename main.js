@@ -76,7 +76,7 @@
     const col = SUITS[h.s] ? "var(--red)" : "var(--ink)";
     return `<div class="hlayer" style="--suit:${col};position:absolute;inset:0;${i ? "opacity:0;visibility:hidden" : ""}">
       <span class="idx idx--tl">${idxHTML("A", h.s)}</span><span class="idx idx--br">${idxHTML("A", h.s)}</span>
-      <div class="pcard__body hello"><span class="hello__word">${h.w}</span><span class="hello__lang">${h.l}</span></div></div>`;
+      <div class="pcard__body hello"><span class="hello__word" style="font-size:${h.w.length > 6 ? 14.5 : h.w.length > 5 ? 17 : 19}cqw">${h.w}</span><span class="hello__lang">${h.l}</span></div></div>`;
   }).join("");
 
   /* ── The force ─────────────────────────────────────────────── */
@@ -257,18 +257,20 @@
     const rank = (word, prev) => candidates(word).map(([w, d]) => {
       const f = Math.log(1 + (lex.freq.get(w) || 0));
       const b = prev ? Math.log(1 + (lex.bigram.get(prev + " " + w) || 0)) : 0;
-      return { w, d, score: f + 2.4 * b - 2.6 * d };
+      return { w, d, score: f + 1.2 * b - 5 * d };
     }).sort((a, b) => b.score - a.score).slice(0, 4);
     function update() {
       if (!lex) return;
       const words = input.value.toLowerCase().match(/[a-z']+/g) || [];
       let best = null;
+      const fixed = [];
       const shown = words.map((w, i) => {
         const clean = w.replace(/'/g, "");
-        if (lex.freq.has(clean) || clean.length < 2) return esc(w);
-        const prev = i > 0 ? words[i - 1] : null;
+        if (lex.freq.has(clean) || clean.length < 2) { fixed.push(clean); return esc(w); }
+        const prev = i > 0 ? fixed[i - 1] : null; // context is the corrected word, not the typo
         const r = rank(clean, prev);
         best = { word: w, prev, r };
+        fixed.push(r.length ? r[0].w : clean);
         return r.length ? `<span class="fix">${esc(r[0].w)}</span>` : `<span class="bad">${esc(w)}</span>`;
       });
       renderEl.innerHTML = shown.join(" ") || "&nbsp;";
@@ -471,7 +473,7 @@
         { w: "Size", s: "Profile", rank: "Q", suit: "club" },
         { w: "Connect", s: "Rung 1", rank: "A", suit: "heart", score: 3 },
         { w: "Structure", s: "Rung 2", rank: "2", suit: "heart", score: 2 },
-        { w: "Surface", s: "Rung 3", rank: "3", suit: "heart", score: 2, stop: true },
+        { w: "Surface", s: "Rung 3", rank: "3", suit: "heart", score: 2 },
         { w: "Predict", s: "Rung 4", rank: "4", suit: "heart" },
         { w: "Deploy", s: "Rung 5", rank: "5", suit: "heart" },
         { w: "Team", s: "Follow-up", rank: "J", suit: "spade" },
@@ -516,20 +518,21 @@
           .to(aside, { x: (i) => (i - 2) * cw * 0.34, y: T.h * 0.31, rotation: (i) => i * 3 - 6, scale: 0.72, duration: 1, stagger: 0.04 }, p + 0.1)
           .to(aside.map(inner), { rotationY: 180, duration: 0.6 }, p + 0.2);
       });
-      beat(4, (p) => { // scores and the stop
-        tl.to([$(".score", connect), $(".score", structure), $(".score", surface)], { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.25, ease: "back.out(2)" }, p)
-          .to($(".stopmark", surface), { autoAlpha: 1, scale: 1, duration: 0.35, ease: "back.out(2.4)" }, p + 0.85)
-          .to([predict, deploy].map(inner), { rotationY: 180, duration: 0.7, stagger: 0.1 }, p + 1.1)
-          .to([predict, deploy], { y: ladderY + cw * 0.4, autoAlpha: 0.32, duration: 0.7, stagger: 0.1 }, p + 1.1);
+      // The cut-off as Triumph sees it: one spread, answered rungs face up, unasked rungs face down.
+      const fan = (s) => ({ x: (s - 2) * cw * 0.8, y: ladderY + Math.pow(s - 2, 2) * cw * 0.03, rotation: (s - 2) * 2.5 });
+      beat(4, (p) => {
+        tl.to(ladder, { x: (i) => i * 1.5, y: (i) => ladderY - i, rotation: () => r() * 4 - 2, duration: 0.55, ease: "power2.in" }, p)
+          .to(ladder, { x: (i) => fan(i).x, y: (i) => fan(i).y, rotation: (i) => fan(i).rotation, duration: 0.95, stagger: 0.06, ease: "power3.out" }, p + 0.6)
+          .to([predict, deploy].map(inner), { rotationY: 180, duration: 0.7, stagger: 0.1 }, p + 0.75)
+          .to([$(".score", connect), $(".score", structure), $(".score", surface)], { autoAlpha: 1, scale: 1, duration: 0.4, stagger: 0.2, ease: "back.out(2)" }, p + 1.35);
       });
-      beat(5, (p) => { // the stable sort
-        const slot = (s) => (s - 2) * step;
-        tl.to(structure, { x: slot(0), duration: 0.9 }, p)
-          .to(surface, { x: slot(1), duration: 0.9 }, p + 0.05)
-          .to(connect, { x: slot(2), duration: 1.1 }, p + 0.1)
-          .to(connect, { y: ladderY - cw * 0.75, duration: 0.55, ease: "sine.out" }, p + 0.1)
-          .to(connect, { y: ladderY, duration: 0.55, ease: "sine.in" }, p + 0.65)
-          .to($(".stopmark", surface), { autoAlpha: 0, duration: 0.3 }, p);
+      beat(5, (p) => { // the stable sort, inside the spread
+        tl.to(structure, { x: fan(0).x, rotation: fan(0).rotation, duration: 0.9 }, p)
+          .to(surface, { x: fan(1).x, rotation: fan(1).rotation, duration: 0.9 }, p + 0.05)
+          .to(connect, { x: fan(2).x, rotation: fan(2).rotation, duration: 1.1 }, p + 0.1)
+          .to(connect, { y: ladderY - cw * 0.8, duration: 0.55, ease: "sine.out" }, p + 0.1)
+          .to(connect, { y: fan(2).y, duration: 0.55, ease: "sine.in" }, p + 0.65)
+          .set(connect, { zIndex: 4 }, p + 0.6).set(structure, { zIndex: 2 }, p).set(surface, { zIndex: 3 }, p);
       });
       beat(6, (p) => { // Triumph
         tl.to($$(".score", table), { autoAlpha: 0, duration: 0.3 }, p)
@@ -671,22 +674,12 @@
       table.style.setProperty("--cw", cw + "px");
       const r = rng(3);
       all.forEach((c, i) => { gsap.set(c, { x: 0, y: -T.h * 0.05 - i, rotation: r() * 8 - 4, autoAlpha: 1, scale: 1, zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1200 }); });
-      gsap.set(side, { autoAlpha: 0 });
+      if (side.length) gsap.set(side, { autoAlpha: 0 });
       beat(0, (p) => {
         kings.forEach((c, i) => {
           const col = i % cols, row = Math.floor(i / cols);
           tl.to(c, { x: (col - (cols - 1) / 2) * (cw + g), y: (row - (rows - 1) / 2) * (cw * 1.4 + g), rotation: r() * 3 - 1.5, duration: 0.9, ease: "expo.out" }, p + 0.55 + i * 0.16)
             .to(inner(c), { rotationY: 0, duration: 0.75 }, p + 0.85 + i * 0.16);
-        });
-      });
-      beat(1, (p) => {
-        const pileX = G.mobile ? -T.w * 0.3 : -T.w * 0.33, pileY = G.mobile ? -T.h * 0.3 : 0;
-        const sideX = G.mobile ? 0 : T.w * 0.12, sideY = G.mobile ? T.h * 0.1 : 0;
-        tl.to(kings, { x: (i) => pileX + i * 4, y: (i) => pileY - i * 3, rotation: (i) => i * 2 - 3, scale: G.mobile ? 0.42 : 0.62, duration: 0.8, stagger: 0.04 }, p)
-          .set(side, { autoAlpha: 1, x: 0, y: -T.h * 0.6 }, p + 0.2);
-        side.forEach((c, i) => {
-          tl.to(c, { x: sideX + (i - 0.5) * (cw + g), y: sideY, rotation: r() * 3 - 1.5, duration: 0.9, ease: "expo.out" }, p + 0.35 + i * 0.16)
-            .to(inner(c), { rotationY: 0, duration: 0.75 }, p + 0.65 + i * 0.16);
         });
       });
     },
@@ -705,7 +698,7 @@
         beat(i, (p) => {
           tl.to(inn, { rotationY: 360 * (i - 1) + 180, duration: 0.6, ease: "power2.in" }, p)
             .fromTo(sheen, { xPercent: -120 }, { xPercent: 120, duration: 0.6, ease: "power2.inOut", immediateRender: false }, p + 0.45)
-            .to(back, { "--back": i % 2 ? BLUE : RED, duration: 0.35, ease: "none" }, p + 0.62)
+            .set(back, { "--back": i % 2 ? BLUE : RED }, p + 0.75) // the change happens under the sheen, in one frame
             .set(layers[i - 1], { autoAlpha: 0 }, p + 0.9)
             .set(layers[i], { autoAlpha: 1 }, p + 0.9)
             .to(inn, { rotationY: 360 * i, duration: 0.7, ease: "power2.out" }, p + 1.05);
@@ -747,7 +740,7 @@
   }
 
   /* ── Navigation: one gesture, one move ─────────────────────── */
-  let intro = null, busy = false;
+  let intro = null, busy = false, lastGo = 0;
   function go(i, instant) {
     i = clamp(i, 0, stops.length - 1);
     if (intro) { intro.progress(1); intro = null; }
@@ -770,33 +763,54 @@
       } });
       return;
     }
+    // Back-to-back moves play faster, so a quick run of gestures never feels like waiting.
+    const now = performance.now(), rushed = now - lastGo < 900;
+    lastGo = now;
     const d = Math.abs(tTo - tNow);
-    playing = master.tweenTo(target, { duration: Math.min(d, 3.2), ease: "none" });
+    playing = master.tweenTo(target, { duration: Math.max(0.3, Math.min(d, 2.8) / (rushed ? 1.8 : 1)), ease: "none" });
   }
   const step = (dir) => go(idx + dir);
+  if (new URLSearchParams(location.search).has("debug")) {
+    window.__routine = { get idx() { return idx; }, get n() { return stops.length; }, get time() { return master.time(); },
+      get playing() { return !!(playing && playing.isActive()); }, label: (i) => stops[i].label, at: (i) => master.labels[stops[i].label] };
+  }
 
-  // Wheel and trackpad: a gesture is a burst of events; the first push decides, inertia is absorbed.
-  let acc = 0, lastWheel = 0, armed = true;
+  // Wheel and trackpad. A gesture is a burst of events: the first push performs one move and the
+  // inertia tail is absorbed. A fresh, harder push inside the tail counts as a new gesture.
+  let acc = 0, lastWheel = 0, lastStep = 0, lastAbs = 0, armed = true;
   addEventListener("wheel", (e) => {
     if (e.ctrlKey) return; // pinch zoom
     e.preventDefault();
-    const now = performance.now();
-    if (now - lastWheel > 240) { armed = true; acc = 0; }
+    const now = performance.now(), gap = now - lastWheel;
     lastWheel = now;
+    let d = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+    if (e.deltaMode === 1) d *= 16; else if (e.deltaMode === 2) d *= innerHeight;
+    const a = Math.abs(d);
+    if (gap > 240) { armed = true; acc = 0; }
+    else if (!armed && now - lastStep > 420 && a > 14 && a > lastAbs * 1.6) { armed = true; acc = 0; }
+    lastAbs = a;
     if (!armed) return;
-    acc += Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
-    if (Math.abs(acc) > 28) { step(Math.sign(acc)); armed = false; acc = 0; }
+    acc += d;
+    if (Math.abs(acc) >= 24) { step(Math.sign(acc)); armed = false; acc = 0; lastStep = now; }
   }, { passive: false });
 
-  // Touch: swipe up or down
-  let ty = null, tx = null;
-  addEventListener("touchstart", (e) => { ty = e.touches[0].clientY; tx = e.touches[0].clientX; }, { passive: true });
-  addEventListener("touchmove", (e) => { if (!e.target.closest("input, textarea")) e.preventDefault(); }, { passive: false });
+  // Touch: the move fires as soon as the swipe reads as a swipe, not when the finger lifts.
+  let t0 = null;
+  const swipeOK = (el) => !el.closest("input, textarea, .ring__svg");
+  addEventListener("touchstart", (e) => {
+    t0 = swipeOK(e.target) ? { x: e.touches[0].clientX, y: e.touches[0].clientY, t: performance.now(), done: false } : null;
+  }, { passive: true });
+  addEventListener("touchmove", (e) => {
+    if (!e.target.closest("input, textarea")) e.preventDefault();
+    if (!t0 || t0.done) return;
+    const dy = t0.y - e.touches[0].clientY, dx = t0.x - e.touches[0].clientX;
+    if (Math.abs(dy) > 26 && Math.abs(dy) > Math.abs(dx) * 1.2) { t0.done = true; step(dy > 0 ? 1 : -1); }
+  }, { passive: false });
   addEventListener("touchend", (e) => {
-    if (ty === null) return;
-    const dy = ty - e.changedTouches[0].clientY, dx = tx - e.changedTouches[0].clientX;
-    if (Math.abs(dy) > 42 && Math.abs(dy) > Math.abs(dx)) step(dy > 0 ? 1 : -1);
-    ty = null;
+    if (!t0 || t0.done) { t0 = null; return; }
+    const dy = t0.y - e.changedTouches[0].clientY, dx = t0.x - e.changedTouches[0].clientX;
+    if (Math.abs(dy) > 12 && Math.abs(dy) > Math.abs(dx) && performance.now() - t0.t < 200) step(dy > 0 ? 1 : -1); // a quick flick
+    t0 = null;
   });
 
   // Keys
