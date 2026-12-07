@@ -717,8 +717,23 @@
     liveAct = k;
     hud.classList.toggle("is-force", k === ACTS.length - 1 && t > master.labels[ACTS[k].id]);
   }
+  // Phones: the docked cards are too small to tap one by one, so tapping the stack opens a list of acts
+  const actsBtn = document.createElement("button");
+  actsBtn.type = "button"; actsBtn.className = "acts-open"; actsBtn.setAttribute("aria-label", "Choose an act"); actsBtn.hidden = true;
+  const actsSheet = document.createElement("div");
+  actsSheet.className = "acts-sheet"; actsSheet.hidden = true;
+  actsSheet.innerHTML = `<div class="acts-sheet__panel" role="dialog" aria-label="Acts"><p class="acts-sheet__title">Choose an act</p>${ACTS.map((a, i) => `<button type="button" data-act="${i}"><span class="mono">${a.roman}</span><span><b>${a.name}</b><i>${a.proj}</i></span></button>`).join("")}</div>`;
+  document.body.append(actsBtn, actsSheet);
+  const closeActs = () => { actsSheet.hidden = true; };
+  actsBtn.addEventListener("click", () => { actsSheet.hidden = false; });
+  actsSheet.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-act]");
+    if (b) { const i = +b.dataset.act; closeActs(); const to = stops.findIndex((x) => x.label === ACTS[i].id); if (to !== idx) go(to); }
+    else if (!e.target.closest(".acts-sheet__panel") || e.target.closest(".acts-sheet__title")) closeActs();
+  });
   function updateHUD() {
     const s = stops[idx];
+    actsBtn.hidden = !(innerWidth < 760 && s.act >= 0);
     if (s.act < 0) { hudAct.textContent = "Prologue"; hudCount.textContent = "Pick a card to begin"; }
     else {
       const a = ACTS[s.act];

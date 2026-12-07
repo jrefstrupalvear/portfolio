@@ -498,3 +498,17 @@ html.read .beat--m, html.read .show-only { display: none; }
 .ring__answers button:active { transform: scale(.96); }
 
 
+
+/* Phones: the stack of act cards opens a list with real tap targets */
+.acts-open { position: fixed; z-index: 21; right: 4px; bottom: 4px; width: 128px; height: 104px; padding: 0; border: 0; background: transparent; -webkit-tap-highlight-color: transparent; }
+.acts-sheet { position: fixed; inset: 0; z-index: 60; display: grid; align-items: end; background: rgba(8, 16, 14, .72); }
+.acts-sheet[hidden], .acts-open[hidden] { display: none; }
+.acts-sheet__panel { background: #14241f; border-top: 1px solid rgba(244, 240, 230, .18); border-radius: 18px 18px 0 0; padding: 8px 12px calc(14px + env(safe-area-inset-bottom)); }
+.acts-sheet__title { text-align: center; font-size: .8rem; color: var(--chalk-dim); padding: 10px 0 6px; }
+.acts-sheet button { display: flex; align-items: center; gap: 16px; width: 100%; min-height: 56px; padding: 8px 12px; border: 0; border-bottom: 1px solid rgba(244, 240, 230, .1); background: none; color: var(--chalk); text-align: left; font: inherit; }
+.acts-sheet button:last-child { border-bottom: 0; }
+.acts-sheet button .mono { width: 2.2rem; color: var(--red); font-size: .85rem; }
+.acts-sheet button b { display: block; font-size: 1.02rem; font-weight: 600; }
+.acts-sheet button i { display: block; font-style: normal; font-size: .8rem; color: var(--chalk-dim); }
+@media (min-width: 761px) { .acts-open, .acts-sheet { display: none !important; } }
+html.read .acts-open, html.read .acts-sheet { display: none !important; }
