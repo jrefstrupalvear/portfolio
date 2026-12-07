@@ -20,18 +20,21 @@ Then open http://localhost:5173.
 - `assets/Joshua_Refstrup_Alvear_Resume.pdf`: the résumé behind every download link (copied from `~/jobs/Resume_Joshua_Refstrup_Alvear_MOST-RECENT.pdf`)
 - `assets/lexicon.json`: 3,222 words and their bigram counts from the Pride and Prejudice text in `~/DSA Final Project`
 
-## The tricks
+## The routine
 
-| Section | Move |
-|---|---|
-| Hero | The deck rises and spreads into a fan. Click a card to flip it to a skill. Scrolling squares the deck, the name vanishes, and the top card is drawn and turned over. |
-| Selected work | Each project card is dealt in from the side face-down and flips as it reaches the middle of the screen. Its face is a working demo. |
-| The rest of the deck | Hovering a row turns over its mini card; clicking it opens the row. |
-| Experience | Cards are dealt from the top of the spread and turned face up. |
-| About | One card cycles Hello / Hola / Bonjour / Hej, and its back changes from red to blue between turns. |
-| Contact | "Pick a card." Every card is the Jack of Hearts, your résumé. |
+The page never scrolls. A scroll, swipe, arrow key or the ↑/↓ buttons perform **one move** on a single GSAP timeline, and every move ends on a resting pose. Each act opens the same way: a card is drawn from the fan, turns over to show the act's title, then flies past you into the act. The small fan in the corner is the table of contents; click any card to cut to that act. Links like `#triumph` open an act directly.
 
-All motion respects `prefers-reduced-motion`.
+| Act | Trick | Project |
+|---|---|---|
+| I | Oil and Water | BotHunterX |
+| II | Triumph (Dai Vernon) | AILO Data Maturity Assessment |
+| III | The Spelling Trick | Context-aware spell checker (live demo) |
+| IV | Ribbon spread and turnover | Coursework |
+| V | The Deal | Experience |
+| VI | Color Change | About |
+| VII | The Force | Contact and résumé |
+
+`?read` (the "Read as a page" link) shows the same content as an ordinary scrolling page, and `prefers-reduced-motion` starts there automatically. See [TRICKS.md](TRICKS.md) for why each trick was chosen and what else was considered.
 
 ## Updating the résumé
 
