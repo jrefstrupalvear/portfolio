@@ -267,8 +267,8 @@
       return { x: cx + R * Math.sin(th), y: cy + R - R * Math.cos(th), rotation: (th * 180) / Math.PI, scale: s };
     };
     const fan = (i) => arc(i, ACTS.length, { cx: mobile ? 0 : W * 0.17, cy: H / 2 - ah * 0.52 - (mobile ? 64 : 0), R: ah * 1.6, spread: mobile ? 54 : 62, s: 1 });
-    const ds = mobile ? 0.24 : 0.3;
-    const dock = (i) => arc(i, ACTS.length, { cx: W / 2 - (mobile ? 50 : 100), cy: H / 2 - ah * ds * 0.5 - (mobile ? 16 : 26), R: ah * ds * 1.7, spread: 44, s: ds });
+    const ds = mobile ? 0.34 : 0.3;
+    const dock = (i) => arc(i, ACTS.length, { cx: W / 2 - (mobile ? 46 : 100), cy: H / 2 - ah * ds * 0.5 - (mobile ? 14 : 26), R: ah * ds * 1.7, spread: mobile ? 30 : 44, s: ds });
     const ts = Math.min(300, W * 0.62, (H - 210) / 1.4) / aw;
     const title = { x: 0, y: -H * 0.02, rotation: 0, scale: ts };
     return { W, H, mobile, aw, ah, fan, dock, title };
