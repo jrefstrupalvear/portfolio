@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=9">
+  <link rel="stylesheet" href="styles.css?v=14">
   <script>
     // Decide the mode before first paint: the show, or the plain page.
     (function () {
@@ -42,7 +42,7 @@
   <header class="nav">
     <a class="nav__mark" href="./" aria-label="Joshua Refstrup Alvear, back to the start" data-home>
       <span class="nav__minicard" aria-hidden="true"><svg><use href="#s-diamond"/></svg></span>
-      <span>Joshua R. Alvear</span>
+      <span>Joshua Refstrup Alvear</span>
     </a>
     <div class="nav__right">
       <a class="nav__mode" href="?read" data-mode-link>Read as a page</a>
@@ -99,7 +99,7 @@
           <div class="beat"><p><b>The conditions.</b> The brief: turn that meeting into something a stranger finishes from a LinkedIn ad. That fixed the rules of the trick.</p>
             <ul class="conditions"><li>Ten questions, at most.</li><li>End on one specific next step, not a score.</li><li>English and Danish.</li><li>It has to feel like play, not a form.</li></ul></div>
           <div class="beat"><p><b>The ladder.</b> Five technical questions form a ladder: connect, structure, surface, predict, deploy. Each rung depends on the one below it; you can’t forecast from data you can’t find. Profile and team questions go to the side: they shape AILO’s follow-up, not the reveal.</p></div>
-          <div class="beat"><p><b>The cut-off.</b> Every answer scores 1–4 and decides whether the ladder continues. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer is a stop: predict and deploy are never asked, because no answer there could change the outcome.</p></div>
+          <div class="beat"><p><b>Face up, face down.</b> Triumph’s mess is face-up cards mixed with face-down ones, and a survey is the same: answered questions face up, unasked ones face down. This sample company has some systems connected (3), data that usually needs cleaning (2), and looks numbers up by hand in a spreadsheet (2). That last answer ends the climb, so predict and deploy stay face down. The cut-off is exactly where face up meets face down: nothing below it could change the outcome.</p></div>
           <div class="beat"><p><b>The sort.</b> Every weak answer becomes a suggestion, ranked lowest score first. Structure and surface tie at 2. JavaScript’s sort is stable, so the tie keeps ladder order and the deeper rung wins.</p><pre class="code"><code>suggestions.sort((a, b) =&gt; a.score - b.score)</code></pre></div>
           <div class="beat"><p><b>Triumph.</b> Square the deck and spread it again. Every card is face down except one: structure, the gap sitting under everything else.</p></div>
           <div class="beat"><p><b>Why it had to be that card.</b> The visitor answers freely, and the outcome is still fixed. Lowest score ranks first, ties go to the deeper rung, and a low foundational answer ends the climb. Given these answers, no other card could come up. That’s what makes it feel like magic, and what makes it trustworthy.</p><p class="note">The reveal reads, roughly: make your data trustworthy by default by automating validation and standardising how it’s entered.</p></div>
@@ -135,7 +135,7 @@
           <div class="beat"><p>An old principle: name a card, then deal one card for each letter as you spell it, and the last card lands on the selection. My spell checker spells its way to the right word the same way. A typo comes in: <b>womn</b>.</p></div>
           <div class="beat"><p><b>The trie.</b> Each letter is one step down a trie built over a 108,000-word dictionary: O(m) to insert or search, and it loads in 0.34 s. Allow up to two edits and the walk reaches every word nearby. Here that’s <b>woman</b> and <b>women</b>.</p></div>
           <div class="beat"><p><b>The context.</b> Spelling alone can’t choose. A PyTorch language model (64-dim embeddings, a 4-word window, a 14,110-word vocabulary) reads the words around the gap. After “not a”, it’s woman. On 2,000 synthetic typos: 95% top-1 in-sample, against 81% for frequency alone.</p></div>
-          <div class="beat"><p><b>Your turn.</b> The card is live. Type a sentence with a typo in it.</p><p class="note">Runs in your browser: a JavaScript trie with bigram context from the same Pride and Prejudice text the model trained on. A light cousin of the PyTorch reranker, not the model itself.</p><p class="stack">Python · PyTorch · Tries · Edit distance</p></div>
+          <div class="beat"><p><b>Your turn.</b> The card is live. Type a sentence with a typo in it, even two in a row.</p><p class="note">A known limit of the original: when the word before a typo is misspelled too, the model reads broken context. This browser version corrects left to right, so each fix becomes the next word’s context. That’s the fix I’d make next. It runs a JavaScript trie with bigram counts from the same Pride and Prejudice text, a light cousin of the PyTorch reranker.</p><p class="stack">Python · PyTorch · Tries · Edit distance</p></div>
         </div>
       </div>
       <div class="table" data-table="spell" aria-hidden="true"></div>
@@ -177,11 +177,11 @@
         </article>
         <article class="tcard" data-rank="9" data-suit="club">
           <h3>Software Systems</h3><p class="tcard__kind">CSE 20589</p>
-          <p>Systems programming on Linux: C utilities built on file streams, a find tool with flags, Makefiles.</p>
+          <p>Python on Unix: data-processing scripts, concurrency, sockets and HTTP, unit testing, and a full-stack web app with SQLite.</p>
         </article>
         <article class="tcard" data-rank="8" data-suit="spade">
           <h3>Computer Organization</h3><p class="tcard__kind">Computer Science</p>
-          <p>From logic circuits in Logisim up to a cache simulator in C.</p>
+          <p>From logic circuits in Logisim down to C: file I/O tools, and a simple shell as the final project (in progress).</p>
         </article>
         <article class="tcard" data-rank="7" data-suit="heart">
           <h3>Discrete Mathematics</h3><p class="tcard__kind">Mathematics</p>
@@ -206,7 +206,6 @@
         <div class="beats">
           <div class="beat"><p>Four kings, dealt face up, most recent first. The full story is in the résumé.</p>
             <p><a class="btn btn--solid btn--sm" href="assets/Joshua_Refstrup_Alvear_Resume.pdf" download="Joshua_Refstrup_Alvear_Resume.pdf"><svg aria-hidden="true"><use href="#i-down"/></svg>Download résumé</a></p></div>
-          <div class="beat"><p>And two side projects from the bottom of the deck.</p></div>
         </div>
       </div>
       <div class="table table--grid" data-table="deal">
@@ -229,15 +228,6 @@
           <p class="tcard__when">2025 – 2029</p><h3>B.S. Computer Science</h3>
           <p class="tcard__kind">University of Notre Dame · GPA 3.93</p>
           <p>On track for the 4+1 B.S./M.S. in Computer Science and Engineering, finishing both in four years.</p>
-        </article>
-        <article class="tcard tcard--side" data-rank="Q" data-suit="spade">
-          <h3>SOLAS</h3><p class="tcard__kind">Data &amp; NLP · 2026</p>
-          <p>Two years of club applications analyzed; a text classifier predicts first-choice selection.</p>
-          <p class="tcard__stack">scikit-learn · Flask</p>
-        </article>
-        <article class="tcard tcard--side" data-rank="Q" data-suit="club">
-          <h3>Terminal Blackjack</h3><p class="tcard__kind">C · 2025</p>
-          <p>Multi-round blackjack with splits and scanf-free input parsing. The first card trick in this deck.</p>
         </article>
       </div>
     </section>
@@ -310,6 +300,6 @@
   </nav>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="main.js?v=9"></script>
+  <script src="main.js?v=14"></script>
 </body>
 </html>
