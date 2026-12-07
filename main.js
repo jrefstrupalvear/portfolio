@@ -487,15 +487,15 @@
           .to(cards, { rotation: (i) => mixTurn[i] + (r() * 10 - 5), scale: 1, autoAlpha: 1, duration: 0.6, stagger: 0.04 }, p + 0.1)
           // 2. Squared into the deck, still mixed
           .to(cards, { x: () => r() * 6 - 3, y: (i) => -i * 1.2, rotation: (i) => mixTurn[i] + (r() * 6 - 3), duration: 0.7, stagger: 0.03, ease: "power2.inOut" }, p + 0.85)
-          // 3. The snap: a squeeze, and inside the square every card is righted face down
+          // 3. The snap: a squeeze, and inside the square every card rights itself face down,
+          //    except Structure, which stays face up: nobody turns it over, it simply never went back
           .to(cards, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, p + 1.65)
-          .set(cards.map(inner), { rotationY: 180 }, p + 1.72)
+          .set(cards.map(inner), { rotationY: (i) => (cards[i] === structure ? 0 : 180) }, p + 1.72)
           .set(cards, { rotation: () => r() * 4 - 2 }, p + 1.72)
-          .set(structure, { zIndex: 40 }, p + 1.8)
-          // 4. The spread: one card face up
+          // 4. The spread: it is simply there, the only card face up
           .to(cards, { x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.95)
-          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 2.65)
-          .to(inner(structure), { rotationY: 0, duration: 0.8, ease: "power3.out" }, p + 2.65);
+          .set(structure, { zIndex: 40 }, p + 2.35)
+          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 2.65);
       });
       beat(6, (p) => { // why it had to be that card
         tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
