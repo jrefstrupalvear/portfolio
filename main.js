@@ -713,6 +713,8 @@
     const t = master.time();
     let k = -1;
     actStarts.forEach((s, i) => { if (t >= s + 0.15) k = i; });
+    // Back in the prologue the fan must stack in order again (a rewound card can keep its on-top index)
+    if (k === -1 && t < 0.05) actCards.forEach((c, i) => { if (c.style.zIndex !== String(i + 1)) c.style.zIndex = i + 1; });
     if (k === liveAct) return;
     liveAct = k;
     hud.classList.toggle("is-force", k === ACTS.length - 1 && t > master.labels[ACTS[k].id]);
