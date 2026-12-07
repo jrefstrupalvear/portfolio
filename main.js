@@ -438,6 +438,7 @@
       cards.forEach((c, i) => { gsap.set(c, { ...ribbon(i), zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1100 }); });
       gsap.set($$(".score, .stopmark", table), { autoAlpha: 0, scale: 0.6 });
       const demo = $('[data-demo="ring"]', scene);
+      $(".pcard", demo).style.width = Math.min(T.w * 0.9, (T.h * 0.96) / 1.4, 360) + "px";
       gsap.set(demo, { autoAlpha: 0, y: G.H * 0.4, rotation: -8 });
       gsap.set(inner($(".pcard", demo)), { rotationY: 180, transformPerspective: 1400 });
       const mess = cards.map(() => ({ x: (r() - 0.5) * T.w * 0.58, y: (r() - 0.5) * T.h * 0.36, rotation: r() * 70 - 35 + (r() < 0.3 ? 180 : 0), flip: r() < 0.5 ? 180 : 0 }));
@@ -504,7 +505,7 @@
     spell(tl, beat, { table, T, G }) {
       table.innerHTML = "";
       const cw = Math.min(T.w / 6.2, T.h * 0.22, 112);
-      const cwB = Math.min(T.w / 2.9, (T.h * 0.56) / 1.4, 210);
+      const cwB = G.mobile ? Math.min(T.w / 2.9, (T.h - 56) / 1.85, 210) : Math.min(T.w / 2.9, (T.h * 0.56) / 1.4, 210);
       table.style.setProperty("--cw", cw + "px");
       const letter = (ch, fresh) => {
         const c = makeCard({ rank: ch.toUpperCase(), suit: fresh ? "diamond" : "spade", back: "blue", bodyClass: "letterface" + (fresh ? " letterface--new" : ""), body: `<span>${ch}</span>` });
@@ -542,7 +543,7 @@
       const typo = [W_, O_, M_, N_];
       typo.forEach((c, i) => { gsap.set(c, { x: (i - 1.5) * cw * 1.15, y: 0, rotation: 0, autoAlpha: 1, scale: 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1000 }); });
       [A_, NA, E_, NE].forEach((c) => { gsap.set(c, { x: 0, y: 0, autoAlpha: 0, scale: 0.8 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1000 }); });
-      const wordY = cwB * (G.mobile ? 0.32 : 0.12);
+      const wordY = G.mobile ? -T.h / 2 + 50 + cwB * 0.98 : cwB * 0.12;
       [woman, women].forEach((c, i) => { gsap.set(c, { x: (i ? 1 : -1) * cwB * 0.6, y: wordY, autoAlpha: 0, scale: 0.9, rotation: i ? 4 : -4 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 }); });
       gsap.set($$("line", lines), { strokeDashoffset: 1 });
       gsap.set(ctx, { autoAlpha: 0, y: 10 });
@@ -560,14 +561,14 @@
       });
       // Magician's choice: the visitor picks a face-down card (or scrolling picks one for them),
       // and the patter turns either pick into "woman".
-      const choiceLine = $("[data-choice]");
-      const choiceDefault = choiceLine.textContent;
+      const choiceLines = $$("[data-choice]");
+      const choiceDefault = choiceLines[0].textContent;
       let chosen = null;
       const choose = (card, auto) => {
         chosen = card;
         [woman, women].forEach((c) => c.classList.toggle("is-chosen", c === card));
         const left = card === woman;
-        choiceLine.textContent = `${auto ? "I took" : "You took"} the ${left ? "left" : "right"} card, so ${left ? "that’s the one we keep." : "that one goes back in the deck, and we keep the other."}`;
+        choiceLines.forEach((el) => (el.textContent = `${auto ? "I took" : "You took"} the ${left ? "left" : "right"} card, so ${left ? "that’s the one we keep." : "that one goes back in the deck, and we keep the other."}`));
       };
       [woman, women].forEach((card) => card.addEventListener("click", () => {
         if (stops[idx].label !== "spelling-2") return;
@@ -576,7 +577,7 @@
       }));
       arriveHooks["spelling-2"] = () => {
         chosen = null;
-        choiceLine.textContent = choiceDefault;
+        choiceLines.forEach((el) => (el.textContent = choiceDefault));
         [woman, women].forEach((c) => { c.classList.remove("is-chosen"); c.classList.add("is-pickable"); });
       };
       leaveHooks["spelling-2"] = () => {
@@ -653,8 +654,9 @@
     },
 
     /* Act VI: Color Change — about */
-    color(tl, beat) {
+    color(tl, beat, { table, T }) {
       const card = $("[data-hello-card]"), inn = inner(card);
+      card.style.width = Math.min(T.w * 0.62, (T.h * 0.94) / 1.4, 300) + "px";
       const back = $("[data-hello-back]"), sheen = $(".pcard__sheen", back);
       const layers = $$(".hlayer", card);
       gsap.set(inn, { rotationY: 0, transformPerspective: 1300 });
@@ -745,7 +747,8 @@
   };
   if (new URLSearchParams(location.search).has("debug")) {
     window.__routine = { get idx() { return idx; }, get n() { return stops.length; }, get time() { return master.time(); },
-      get playing() { return !!(playing && playing.isActive()); }, label: (i) => stops[i].label, at: (i) => master.labels[stops[i].label] };
+      get playing() { return !!(playing && playing.isActive()); }, label: (i) => stops[i].label, at: (i) => master.labels[stops[i].label],
+      jump: (label) => go(stops.findIndex((s) => s.label === label), true) };
   }
 
   // Wheel and trackpad. A gesture is a burst of events: the first push performs one move and the
