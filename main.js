@@ -499,9 +499,11 @@
           .set(cards, { rotation: () => r() * 4 - 2 }, p + 1.72)
           // 4. The spread: a slow, classic arc, one card face up among the backs
           .to(cards, { x: (i) => fanAt(i).x, y: (i) => fanAt(i).y, rotation: (i) => fanAt(i).rotation, duration: 2.4, stagger: 0.09, ease: "power2.inOut" }, p + 2.0)
-          .set(structure, { zIndex: 40 }, p + 3.6)
-          // 5. Held a beat so the eye finds it, then it is drawn out of the fan
-          .to(structure, { x: fanAt(3).x * 0.5, y: fanAt(3).y - cw * 0.95, rotation: fanAt(3).rotation * 0.4, scale: G.mobile ? 1.3 : 1.25, duration: 1.4, ease: "power2.inOut" }, p + 4.9);
+          // 5. Held a beat, then drawn straight out of the fan along its own axis, staying behind
+          //    the cards that overlap it until it clears them; only then does it come forward and square up
+          .to(structure, { x: fanAt(3).x + Math.sin((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, y: fanAt(3).y - Math.cos((fanAt(3).rotation * Math.PI) / 180) * cw * 1.05, duration: 1.5, ease: "power2.inOut" }, p + 4.9)
+          .set(structure, { zIndex: 40 }, p + 6.2)
+          .to(structure, { x: fanAt(3).x * 0.5, y: fanAt(3).y - cw * 1.0, rotation: 0, scale: G.mobile ? 1.3 : 1.25, duration: 0.9, ease: "power2.inOut" }, p + 6.2);
       });
       beat(6, (p) => { // why it had to be that card
         tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
