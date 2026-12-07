@@ -440,6 +440,11 @@
       const span = T.w - cw - 8;
       const ribbon = (i) => ({ x: -span / 2 + (i * span) / 9, y: Math.pow(i - 4.5, 2) * cw * 0.012 - cw * 0.1, rotation: (i - 4.5) * 1.4, scale: 1, autoAlpha: 1 });
       const step = cw * 1.12, ladderY = -T.h * 0.08;
+      // Classic arc: every card pivots about a point below the table
+      const fanAt = (i) => {
+        const sp = G.mobile ? 62 : 74, R = cw * (G.mobile ? 3.4 : 3.9), th = (-sp / 2 + (i * sp) / 9) * (Math.PI / 180);
+        return { x: R * Math.sin(th), y: R * (1 - Math.cos(th)) - cw * 0.1, rotation: (th * 180) / Math.PI };
+      };
       cards.forEach((c, i) => { gsap.set(c, { ...ribbon(i), zIndex: i + 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1100 }); });
       gsap.set($$(".score, .stopmark", table), { autoAlpha: 0, scale: 0.6 });
       const demo = $('[data-demo="ring"]', scene);
@@ -492,10 +497,11 @@
           .to(cards, { scale: 1.05, duration: 0.12, yoyo: true, repeat: 1, ease: "power1.inOut" }, p + 1.65)
           .set(cards.map(inner), { rotationY: (i) => (cards[i] === structure ? 0 : 180) }, p + 1.72)
           .set(cards, { rotation: () => r() * 4 - 2 }, p + 1.72)
-          // 4. The spread: it is simply there, the only card face up
-          .to(cards, { x: (i) => ribbon(i).x, y: (i) => ribbon(i).y, rotation: (i) => ribbon(i).rotation, duration: 1.1, stagger: 0.04, ease: "power2.inOut" }, p + 1.95)
-          .set(structure, { zIndex: 40 }, p + 2.35)
-          .to(structure, { y: ribbon(3).y - cw * 0.32, rotation: 0, scale: G.mobile ? 1.28 : 1.08, duration: 0.7, ease: "power3.out" }, p + 2.65);
+          // 4. The spread: a slow, classic arc, one card face up among the backs
+          .to(cards, { x: (i) => fanAt(i).x, y: (i) => fanAt(i).y, rotation: (i) => fanAt(i).rotation, duration: 2.4, stagger: 0.09, ease: "power2.inOut" }, p + 2.0)
+          .set(structure, { zIndex: 40 }, p + 3.6)
+          // 5. Held a beat so the eye finds it, then it is drawn out of the fan
+          .to(structure, { x: fanAt(3).x * 0.5, y: fanAt(3).y - cw * 0.95, rotation: fanAt(3).rotation * 0.4, scale: G.mobile ? 1.3 : 1.25, duration: 1.4, ease: "power2.inOut" }, p + 4.9);
       });
       beat(6, (p) => { // why it had to be that card
         tl.to(structure, { x: 0, y: -T.h * 0.12, scale: G.mobile ? 1.7 : 1.55, rotation: 0, duration: 0.9 }, p)
@@ -764,7 +770,7 @@
   if (new URLSearchParams(location.search).has("debug")) {
     window.__routine = { get idx() { return idx; }, get n() { return stops.length; }, get time() { return master.time(); },
       get playing() { return !!(playing && playing.isActive()); }, label: (i) => stops[i].label, at: (i) => master.labels[stops[i].label],
-      jump: (label) => go(stops.findIndex((s) => s.label === label), true) };
+      jump: (label) => go(stops.findIndex((s) => s.label === label), true), seek: (t) => { if (playing) playing.kill(); master.pause(); master.time(t); } };
   }
 
   // Wheel and trackpad. A gesture is a burst of events: the first push performs one move and the
