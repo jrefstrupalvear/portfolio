@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@50..150,300..900&family=JetBrains+Mono:wght@400;500&family=Schibsted+Grotesk:ital,wght@0,400..700;1,400&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=20">
+  <link rel="stylesheet" href="styles.css?v=22">
   <script>
     // Decide the mode before first paint: the show, or the plain page.
     (function () {
@@ -133,28 +133,10 @@
         <div class="beats">
           <div class="beat"><p>An old principle: name a card, then deal one card for each letter as you spell it, and the last card lands on the selection. My spell checker spells its way to the right word the same way. A typo comes in: <b>womn</b>.</p></div>
           <div class="beat"><p><b>The trie.</b> Each letter is one step down a trie built over a 108,000-word dictionary: O(m) to insert or search, and it loads in 0.34 s. Allow up to two edits and the walk reaches every word nearby. Here that’s <b>woman</b> and <b>women</b>.</p></div>
-          <div class="beat"><p><b>The context.</b> Spelling alone can’t choose. A PyTorch language model (64-dim embeddings, a 4-word window, a 14,110-word vocabulary) reads the words around the gap. After “not a”, it’s woman. On 2,000 synthetic typos: 95% top-1 in-sample, against 81% for frequency alone.</p></div>
-          <div class="beat"><p><b>Your turn.</b> The card is live. Type a sentence with a typo in it, even two in a row.</p><p class="note">A known limit of the original: when the word before a typo is misspelled too, the model reads broken context. This browser version corrects left to right, so each fix becomes the next word’s context. That’s the fix I’d make next. It runs a JavaScript trie with bigram counts from the same Pride and Prejudice text, a light cousin of the PyTorch reranker.</p><p class="stack">Python · PyTorch · Tries · Edit distance</p></div>
+          <div class="beat"><p><b>The context.</b> Spelling alone can’t choose. A PyTorch language model (64-dim embeddings, a 4-word window, a 14,110-word vocabulary) reads the words around the gap. After “not a”, the last card turns over: woman. On 2,000 synthetic typos: 95% top-1 in-sample, against 81% for frequency alone.</p><p class="note">A known limit: when the word before a typo is misspelled too, the model reads broken context. Correcting left to right, so each fix becomes the next word’s context, is the fix I’d make next.</p><p class="stack">Python · PyTorch · Tries · Edit distance</p></div>
         </div>
       </div>
       <div class="table" data-table="spell" aria-hidden="true"></div>
-      <div class="demo demo--spell" data-demo="spell">
-        <div class="pcard pcard--demo" data-back="blue">
-          <div class="pcard__inner">
-            <div class="pcard__face pcard__face--red">
-              <span class="idx idx--tl"><b>J</b><svg><use href="#s-diamond"/></svg></span>
-              <span class="idx idx--br"><b>J</b><svg><use href="#s-diamond"/></svg></span>
-              <div class="pcard__body spell">
-                <label class="spell__label" for="spell-input">Type a sentence with a typo</label>
-                <input id="spell-input" class="spell__input" type="text" value="she was not a womn who" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" data-spell-input>
-                <p class="spell__render" data-spell-render aria-hidden="true"></p>
-                <ol class="spell__cands" data-spell-cands aria-live="polite"></ol>
-              </div>
-            </div>
-            <div class="pcard__back" aria-hidden="true"></div>
-          </div>
-        </div>
-      </div>
     </section>
 
     <!-- ACT IV · RIBBON SPREAD -->
@@ -299,6 +281,6 @@
   </nav>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-  <script src="main.js?v=20"></script>
+  <script src="main.js?v=22"></script>
 </body>
 </html>

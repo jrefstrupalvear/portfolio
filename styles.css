@@ -486,24 +486,4 @@ html.read .beat--m { display: none; }
 .ring__answers button:hover { background: var(--red); border-color: var(--red); color: var(--stock); }
 .ring__answers button:active { transform: scale(.96); }
 
-/* Spell demo */
-.spell { gap: 12px; }
-.spell__label { font-size: 12px; color: var(--ink-dim); }
-.spell__input {
-  width: 100%; font: 500 16px/1.3 var(--f-mono); color: var(--ink);
-  padding: 11px 12px; border-radius: 8px; border: 1.5px solid rgba(23,23,27,.2); background: #fffdf8;
-  caret-color: var(--red); transition: border-color .25s, box-shadow .25s;
-}
-.spell__input:focus { outline: none; border-color: var(--ink); box-shadow: 0 0 0 4px rgba(184, 31, 45, .14); }
-.spell__input::selection { background: var(--ink); color: var(--stock); }
-.spell__render { font-family: var(--f-display); font-weight: 650; font-stretch: 92%; font-size: 23px; line-height: 1.25; min-height: 2.5em; color: var(--ink); text-wrap: pretty; }
-.spell__render .bad { text-decoration: underline wavy var(--red); text-decoration-thickness: 1.5px; text-underline-offset: 4px; }
-.spell__render .fix { color: var(--red); }
-.spell__cands { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; margin-top: auto; }
-.spell__cands li { display: grid; grid-template-columns: 1fr auto; align-items: center; gap: 10px; font-size: 13.5px; }
-.spell__cands li span:first-child { font-family: var(--f-mono); }
-.spell__bar { height: 6px; width: 90px; background: rgba(23,23,27,.08); border-radius: 6px; overflow: hidden; }
-.spell__bar i { display: block; height: 100%; background: var(--ink); border-radius: inherit; transform-origin: left; transition: transform .6s var(--ease-out); }
-.spell__cands li:first-child .spell__bar i { background: var(--red); }
-.spell__empty { font-size: 13px; color: var(--ink-dim); }
 

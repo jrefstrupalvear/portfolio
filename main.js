@@ -220,82 +220,6 @@
     render();
   })();
 
-  /* ── Demo: spell checker (trie + edit distance + bigrams) ──── */
-  (function spell() {
-    const input = $("[data-spell-input]");
-    const renderEl = $("[data-spell-render]"), list = $("[data-spell-cands]");
-    let lex = null;
-    const esc = (s) => s.replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-    function build(data) {
-      const root = { c: {}, w: null }, freq = new Map(), bigram = new Map();
-      data.w.forEach((w, i) => {
-        freq.set(w, data.f[i]);
-        let n = root;
-        for (const ch of w) n = n.c[ch] || (n.c[ch] = { c: {}, w: null });
-        n.w = w;
-      });
-      data.b.forEach(([a, b, n]) => bigram.set(data.w[a] + " " + data.w[b], n));
-      return { root, freq, bigram };
-    }
-    // Trie walk carrying an optimal-string-alignment row: edit distance ≤ 2, transpositions cost 1.
-    function candidates(word, max = 2) {
-      const out = [];
-      const first = Array.from({ length: word.length + 1 }, (_, i) => i);
-      const walk = (node, ch, prevCh, row, prevRow) => {
-        const cur = [row[0] + 1];
-        for (let i = 1; i <= word.length; i++) {
-          let v = Math.min(cur[i - 1] + 1, row[i] + 1, row[i - 1] + (word[i - 1] === ch ? 0 : 1));
-          if (prevRow && i > 1 && word[i - 1] === prevCh && word[i - 2] === ch) v = Math.min(v, prevRow[i - 2] + 1);
-          cur.push(v);
-        }
-        if (node.w && cur[word.length] <= max) out.push([node.w, cur[word.length]]);
-        if (Math.min(...cur) <= max) for (const k in node.c) walk(node.c[k], k, ch, cur, row);
-      };
-      for (const k in lex.root.c) walk(lex.root.c[k], k, null, first, null);
-      return out;
-    }
-    const rank = (word, prev) => candidates(word).map(([w, d]) => {
-      const f = Math.log(1 + (lex.freq.get(w) || 0));
-      const b = prev ? Math.log(1 + (lex.bigram.get(prev + " " + w) || 0)) : 0;
-      return { w, d, score: f + 1.2 * b - 5 * d };
-    }).sort((a, b) => b.score - a.score).slice(0, 4);
-    function update() {
-      if (!lex) return;
-      const words = input.value.toLowerCase().match(/[a-z']+/g) || [];
-      let best = null;
-      const fixed = [];
-      const shown = words.map((w, i) => {
-        const clean = w.replace(/'/g, "");
-        if (lex.freq.has(clean) || clean.length < 2) { fixed.push(clean); return esc(w); }
-        const prev = i > 0 ? fixed[i - 1] : null; // context is the corrected word, not the typo
-        const r = rank(clean, prev);
-        best = { word: w, prev, r };
-        fixed.push(r.length ? r[0].w : clean);
-        return r.length ? `<span class="fix">${esc(r[0].w)}</span>` : `<span class="bad">${esc(w)}</span>`;
-      });
-      renderEl.innerHTML = shown.join(" ") || "&nbsp;";
-      list.innerHTML = "";
-      if (!best) { list.innerHTML = `<li class="spell__empty">Every word checks out. Try misspelling one.</li>`; return; }
-      if (!best.r.length) { list.innerHTML = `<li class="spell__empty">No candidates within two edits of “${esc(best.word)}” in this vocabulary.</li>`; return; }
-      const top = best.r[0].score, low = Math.min(...best.r.map((c) => c.score));
-      best.r.forEach((c) => {
-        const pct = top === low ? 1 : 0.18 + 0.82 * ((c.score - low) / (top - low));
-        const li = document.createElement("li");
-        li.innerHTML = `<span>${esc(c.w)} <small style="color:var(--ink-dim)">· ${c.d} edit${c.d > 1 ? "s" : ""}</small></span><span class="spell__bar"><i style="transform:scaleX(${pct.toFixed(3)})"></i></span>`;
-        list.appendChild(li);
-      });
-      const note = document.createElement("li");
-      note.className = "spell__empty";
-      note.textContent = best.prev ? `Ranked for “${best.word}” after “${best.prev}”.` : `Ranked for “${best.word}”.`;
-      list.appendChild(note);
-    }
-    renderEl.textContent = "Loading the vocabulary…";
-    fetch("assets/lexicon.json").then((r) => r.json())
-      .then((d) => { lex = build(d); update(); })
-      .catch(() => { renderEl.textContent = "The vocabulary didn’t load. Serve this folder over HTTP to try the demo."; });
-    input.addEventListener("input", update);
-  })();
-
   if (!SHOW) {
     const ml = $("[data-mode-link]");
     ml.textContent = "Watch the show";
@@ -576,7 +500,7 @@
     },
 
     /* Act III: The Spelling Trick — context-aware spell checker */
-    spell(tl, beat, { table, T, scene, G }) {
+    spell(tl, beat, { table, T, G }) {
       table.innerHTML = "";
       const cw = Math.min(T.w / 6.2, T.h * 0.22, 112);
       const cwB = Math.min(T.w / 2.9, (T.h * 0.56) / 1.4, 210);
@@ -617,12 +541,10 @@
       const typo = [W_, O_, M_, N_];
       typo.forEach((c, i) => { gsap.set(c, { x: (i - 1.5) * cw * 1.15, y: 0, rotation: 0, autoAlpha: 1, scale: 1 }); gsap.set(inner(c), { rotationY: 0, transformPerspective: 1000 }); });
       [A_, NA, E_, NE].forEach((c) => { gsap.set(c, { x: 0, y: 0, autoAlpha: 0, scale: 0.8 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1000 }); });
-      [woman, women].forEach((c, i) => { gsap.set(c, { x: (i ? 1 : -1) * cwB * 0.6, y: cwB * 0.12, autoAlpha: 0, scale: 0.9, rotation: i ? 4 : -4 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 }); });
+      const wordY = cwB * (G.mobile ? 0.32 : 0.12);
+      [woman, women].forEach((c, i) => { gsap.set(c, { x: (i ? 1 : -1) * cwB * 0.6, y: wordY, autoAlpha: 0, scale: 0.9, rotation: i ? 4 : -4 }); gsap.set(inner(c), { rotationY: 180, transformPerspective: 1300 }); });
       gsap.set($$("line", lines), { strokeDashoffset: 1 });
       gsap.set(ctx, { autoAlpha: 0, y: 10 });
-      const demo = $('[data-demo="spell"]', scene);
-      gsap.set(demo, { autoAlpha: 0, y: G.H * 0.4, rotation: 8 });
-      gsap.set(inner($(".pcard", demo)), { rotationY: 180, transformPerspective: 1400 });
 
       beat(0);
       beat(1, (p) => {
@@ -638,19 +560,15 @@
       beat(2, (p) => {
         const letters = [W_, O_, M_, A_, NA, E_, NE];
         tl.to($$("line", lines), { strokeDashoffset: 1, duration: 0.4 }, p)
-          .to([W_, O_, M_, A_, NA], { x: -cwB * 0.6, y: cwB * 0.12, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
-          .to([E_, NE], { x: cwB * 0.6, y: cwB * 0.12, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
+          .to([W_, O_, M_, A_, NA], { x: -cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
+          .to([E_, NE], { x: cwB * 0.6, y: wordY, scale: 0.6, autoAlpha: 0, duration: 0.7, stagger: 0.04, ease: "power2.in" }, p)
           .to([woman, women], { autoAlpha: 1, scale: 1, duration: 0.6, stagger: 0.1 }, p + 0.5)
           .to(ctx, { autoAlpha: 1, y: 0, duration: 0.5 }, p + 0.9)
           .to(inner(woman), { rotationY: 0, duration: 0.85 }, p + 1.3)
-          .to(woman, { y: -cwB * 0.04, rotation: -2, scale: 1.04, duration: 0.85 }, p + 1.3)
-          .to(women, { autoAlpha: 0.35, y: cwB * 0.2, duration: 0.6 }, p + 1.5);
+          .set(woman, { zIndex: 30 }, p + 1.2)
+          .to(woman, { x: -cwB * 0.35, y: wordY - cwB * 0.18, rotation: -2, scale: 1.12, duration: 0.85 }, p + 1.3)
+          .to(women, { autoAlpha: 0.35, y: wordY + cwB * 0.08, duration: 0.6 }, p + 1.5);
         void letters;
-      });
-      beat(3, (p) => {
-        tl.to([woman, women, ctx], { y: T.h * 0.9, autoAlpha: 0, duration: 0.8, stagger: 0.05, ease: "power2.in" }, p)
-          .to(demo, { autoAlpha: 1, y: 0, rotation: 0, duration: 1, ease: "expo.out" }, p + 0.45)
-          .to(inner($(".pcard", demo)), { rotationY: 0, duration: 0.9 }, p + 0.7);
       });
     },
 

@@ -4,7 +4,7 @@ A hand-built, static portfolio themed around close-up card magic. No build step.
 
 ## Run it locally
 
-The spell-checker demo loads `assets/lexicon.json`, so serve the folder over HTTP rather than opening the file directly:
+Serve the folder over HTTP (the AILO ring demo and fonts behave best that way):
 
 ```bash
 cd ~/portfolio && python3 -m http.server 5173
@@ -16,9 +16,8 @@ Then open http://localhost:5173.
 
 - `index.html`: all content (projects, experience, about, contact)
 - `styles.css`: the design system (tokens at the top)
-- `main.js`: every card move, plus the three live demos
+- `main.js`: every card move, plus the AILO ring demo
 - `assets/Joshua_Refstrup_Alvear_Resume.pdf`: the résumé behind every download link (copied from `~/jobs/Resume_Joshua_Refstrup_Alvear_MOST-RECENT.pdf`)
-- `assets/lexicon.json`: 3,222 words and their bigram counts from the Pride and Prejudice text in `~/DSA Final Project`
 
 ## The routine
 
@@ -28,7 +27,7 @@ The page never scrolls. A scroll, swipe, arrow key or the ↑/↓ buttons perfor
 |---|---|---|
 | I | Out of This World | BotHunterX |
 | II | Triumph (Dai Vernon) | AILO Data Maturity Assessment |
-| III | The Spelling Trick | Context-aware spell checker (live demo) |
+| III | The Spelling Trick | Context-aware spell checker |
 | IV | Ribbon spread and turnover | Coursework |
 | V | The Deal | Experience |
 | VI | Color Change | About |
